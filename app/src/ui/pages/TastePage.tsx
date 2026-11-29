@@ -10,7 +10,7 @@ import { useUI } from '../UIContext';
 import { useLogs, useMe } from '../../hooks/useData';
 import { lastBackupAt } from '../../services/backupService';
 import { tasteService } from '../../services/tasteService';
-import { deriveTasteFromLogs, tasteGaps, flavorWords, isNeutralTaste, summarizeLogs, TASTE_MIN_LOGS } from '../../services/flavorService';
+import { deriveTasteFromLogs, logsUsedForTaste, tasteGaps, flavorWords, isNeutralTaste, summarizeLogs, TASTE_MIN_LOGS } from '../../services/flavorService';
 import { FlavorBars } from '../components/common';
 import { TasteSetup, PeopleManager } from './SettingsPage';
 
@@ -41,6 +41,18 @@ export function TastePage() {
       <div className="tastecard">
         <div className="sechead">내 취향</div>
         {set && <b>{words.join(' · ')}</b>}
+        {/* 무엇이 취향에 들어갔는지 — 맛 평가 없는 기록은 세지 않는다는 걸 먼저 말한다 */}
+        {logs.length > 0 && (() => {
+          const used = logsUsedForTaste(logs);
+          return (
+            <p className="hint">
+              {used.length
+                ? <>취향에 반영된 기록 {used.length}잔: {used.slice(0, 4).map((l) => `${l.drinkName}(${l.rating}점)`).join(', ')}{used.length > 4 ? ` 외 ${used.length - 4}` : ''}</>
+                : <>기록 {logs.length}잔 중 취향에 반영된 잔이 아직 없어요.</>}
+              {used.length < logs.length && <> · 기록할 때 <b>맛 평가</b>를 남기고 3점 이상 준 잔만 반영돼요.</>}
+            </p>
+          );
+        })()}
         {!sum.enough && (
           <div className="tprog">
             <div className="tprog-row"><span>취향 분석까지</span><span>{Math.min(sum.count, TASTE_MIN_LOGS)} / {TASTE_MIN_LOGS}잔</span></div>

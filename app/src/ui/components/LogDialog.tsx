@@ -68,7 +68,7 @@ export function LogDialog() {
       <ChipRow value={retry ? 'y' : 'n'} options={RETRY_CHIPS} onChange={(v) => setRetry(v === 'y')} wrap />
 
       <button className="btn ghost" style={{ margin: '6px 0' }} onClick={() => setShowFlavors((v) => !v)}>
-        {showFlavors ? '맛 평가 접기' : '맛 평가 (선택)'}
+        {showFlavors ? '맛 평가 접기' : '맛 평가 — 남기면 취향에 반영돼요'}
       </button>
       {showFlavors && (
         <div>

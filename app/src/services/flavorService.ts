@@ -88,6 +88,11 @@ export function deriveTasteFromLogs(logs: DrinkLog[]): FlavorVector | null {
   return out;
 }
 
+/** 취향 계산에 실제로 쓰이는 기록 — 맛을 평가했고 3점 이상인 잔(deriveTasteFromLogs 와 같은 기준) */
+export function logsUsedForTaste(logs: DrinkLog[]): DrinkLog[] {
+  return logs.filter((l) => l.rating >= 3 && Object.keys(l.flavorRatings ?? {}).length > 0);
+}
+
 /** 테스트 결과와 기록이 2점 이상 다른 축, 차이 큰 순. */
 export function tasteGaps(test: FlavorVector, actual: FlavorVector): { axis: FlavorAxis; test: number; actual: number }[] {
   return FLAVOR_AXES.map((axis) => ({ axis, test: test[axis], actual: actual[axis] }))
