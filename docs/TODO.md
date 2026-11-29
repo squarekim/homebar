@@ -61,5 +61,7 @@
 - [ ] 실제 390px 너비 확인 (이 PC Chrome 은 623px 아래로 안 줄어듦)
 - [ ] GitHub Pages `/legacy/` 끄기 — 사용자가 Settings → Pages 에서
 
+- [x] 첫 화면 문구에 '마신 잔을 기록하면 내 취향도 알려 줘요' (GPT 초보 지적)
+
 ## 알려진 문제
 - [x] `distilleryMap.test.ts` — Windows 줄바꿈(CRLF) 때문에 실패 (`e2faa20`)

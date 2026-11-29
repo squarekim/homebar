@@ -216,7 +216,7 @@ export function TodayEditorial({ list, filters, emptyText }: {
         <div className="ed-hero">
           <div>
             <h2 className="ask">먼저 집에 있는 술부터</h2>
-            <p className="asksub">술장에 넣은 술과 재료로 지금 만들 수 있는 잔만 추천</p>
+            <p className="asksub">집에 있는 술과 재료로 지금 만들 수 있는 잔을 골라 줘요. 마신 잔을 기록하면 내 취향도 알려 줘요.</p>
           </div>
         </div>
         <div className="ed-empty">
