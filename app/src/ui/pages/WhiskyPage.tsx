@@ -6,12 +6,12 @@
 import { cocktailWords, whiskyWords } from '../../services/tasteWords';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode, useCallback } from 'react';
 import { useUI } from '../UIContext';
-import { useWhiskies, useBottles, useBottleNotes, useHeldIds, useSubMap } from '../../hooks/useData';
+import { useLogs, useWhiskies, useBottles, useBottleNotes, useHeldIds, useSubMap } from '../../hooks/useData';
 import { cocktailsForBottle } from '../../services/pairingService';
 import { STATUS_LEAD_KO } from '../../services/availabilityService';
 import { CocktailMark } from '../components/Mark';
 import { bottleNoteRepo } from '../../repositories/bottleNoteRepo';
-import { computeCoverage, computeRegionMaturityMatrix, simulateAdd, MATRIX_TIERS } from '../../services/whiskyDiversityService';
+import { likedMatches, computeCoverage, computeRegionMaturityMatrix, simulateAdd, MATRIX_TIERS } from '../../services/whiskyDiversityService';
 import { CANDIDATE_WHISKIES } from '../../data/candidateWhiskies';
 import { CLASS_FILTERS, classTags } from '../../data/whiskyClass';
 import { specOf, specTitle, specMatchesTerm, displayRegionLabel } from '../../data/whiskySpec';
@@ -353,6 +353,17 @@ function GapView({ tabs }: { tabs: ReactNode }) {
   const sims = useMemo(() => CANDIDATE_WHISKIES
     .map((c) => ({ c, sim: simulateAdd(c.cls, whiskies) }))
     .sort((a, b) => b.sim.gain - a.sim.gain), [whiskies]);
+  // 좋아한 병 — 4점 이상이거나 '또 마실래'로 남긴 위스키 기록
+  const logs = useLogs();
+  const owned = useMemo(() => new Set(whiskies.map((w) => w.name)), [whiskies]);
+  const likes = useMemo(() => {
+    const byId = new Map(whiskies.map((w) => [w.id, w]));
+    const seen = new Set<string>();
+    return logs.filter((l) => l.drinkType === 'whisky' && (l.rating >= 4 || l.retryIntent))
+      .map((l) => byId.get(l.drinkId)).filter((w): w is NonNullable<typeof w> => !!w?.whiskyClass && !seen.has(w.id) && !!seen.add(w.id))
+      .map((w) => ({ name: w.name, cls: w.whiskyClass! }));
+  }, [logs, whiskies]);
+  const similar = useMemo(() => likedMatches(likes, CANDIDATE_WHISKIES.filter((c) => !owned.has(c.name))).slice(0, 3), [likes, owned]);
 
   return (
     <>
@@ -388,6 +399,25 @@ function GapView({ tabs }: { tabs: ReactNode }) {
           ))}
         </div>
       ))}
+
+      <div className="sechead">좋아한 병과 닮은 다음 병</div>
+      {likes.length === 0
+        ? <p className="hint">위스키를 마시고 4점 이상이나 '또 마실래'로 기록하면, 그 병과 닮은 다음 병을 골라 드려요.</p>
+        : similar.length === 0
+          ? <p className="hint">좋아한 병과 겹치는 후보가 아직 없어요. 아래 '이 병을 더하면'에서 새 칸을 채워 보세요.</p>
+          : (
+            <div className="rowlist">
+              {similar.map(({ c, reasons }) => (
+                <div className="rowitem" key={c.id}>
+                  <div className="body">
+                    <span className="nm">{c.name}</span>
+                    <div className="taste">{c.note}</div>
+                    <div className="foot"><span className="mi">{reasons.slice(0, 2).join(' / ')}</span></div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
 
       <div className="sechead">이 병을 더하면</div>
       <div className="rowlist">

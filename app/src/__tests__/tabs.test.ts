@@ -181,3 +181,16 @@ describe('숙성 연수 읽기', () => {
     expect(parseAge('맥캘란 12년')).toBe(12);
   });
 });
+
+describe('좋아한 병과 닮은 다음 병', () => {
+  it('겹치는 캐스크·지역이 많은 후보가 먼저, 근거를 적는다', async () => {
+    const { likedMatches } = await import('../services/whiskyDiversityService');
+    const liked = [{ name: '맥캘란 12년', cls: { origin: '스카치', type: '싱글몰트', region: '스페이사이드', cask: ['셰리'], character: ['논피트'] } }];
+    const r = likedMatches<{ id: string; cls: any }>(liked as any, [
+      { id: 'a', cls: { origin: '스카치', type: '싱글몰트', region: '아일라', cask: ['버번'], character: ['피티드'] } },
+      { id: 'b', cls: { origin: '스카치', type: '싱글몰트', region: '하이랜드', cask: ['셰리'], character: ['논피트'] } },
+    ] as any);
+    expect(r.map((x) => x.c.id)).toEqual(['b']);
+    expect(r[0]!.reasons[0]).toBe('맥캘란 12년과 같은 셰리 캐스크·논피트');
+  });
+});

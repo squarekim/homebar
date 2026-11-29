@@ -104,3 +104,24 @@ export function simulateAdd(candidate: WhiskyClass, whiskies: Bottle[]): SimResu
   }
   return { newlyFilled, overlaps, gain: newlyFilled.length };
 }
+
+/** 좋아한 병(4점 이상이거나 '또 마실래')과 겹치는 분류가 많은 후보 순. reasons 는 '발베니 12와 같은 셰리 캐스크' 같은 근거 */
+export function likedMatches<C extends { cls: WhiskyClass }>(
+  liked: { name: string; cls: WhiskyClass }[], candidates: C[],
+): { c: C; score: number; reasons: string[] }[] {
+  return candidates.map((c) => {
+    const reasons: string[] = [];
+    for (const l of liked) {
+      const shared = [
+        ...(l.cls.region && l.cls.region === c.cls.region ? [l.cls.region] : []),
+        ...l.cls.cask.filter((k) => c.cls.cask.includes(k)).map((k) => `${k} 캐스크`),
+        ...l.cls.character.filter((k) => c.cls.character.includes(k)),
+      ];
+      // 마지막 글자에 받침이 있으면 '과'
+      const code = l.name.charCodeAt(l.name.length - 1) - 0xac00;
+      const wa = code >= 0 && code <= 11171 && code % 28 ? '과' : '와';
+      if (shared.length) reasons.push(`${l.name}${wa} 같은 ${shared.join('·')}`);
+    }
+    return { c, score: reasons.length, reasons };
+  }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score);
+}
