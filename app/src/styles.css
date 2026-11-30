@@ -822,9 +822,9 @@ input[type=search]{border-width:0 0 1px;border-color:var(--ink);background:trans
 .ed-hero .ask{font-family:var(--display);font-weight:700;font-size:40px;line-height:1.2}
 .ed-hero .asksub{font-size:15px;color:var(--mute);margin-top:var(--s1);max-width:560px;word-break:keep-all}
 .ed-actions{display:flex;align-items:center;gap:var(--s2);flex-shrink:0}
-/* 상황 칩까지 늘어 한 줄이면 랜덤 추천 버튼 뒤로 잘린다 — 넓은 화면에서는 줄바꿈해 오른쪽에 붙인다 */
-.ed-actions{flex-shrink:1;min-width:0}
-.ed-actions .pickfilters > .controls{flex-wrap:wrap;overflow:visible;justify-content:flex-end}
+/* 칩이 늘어 랜덤 추천과 한 줄에 다 들어가지 않는다 — 칩은 한 줄로 두고, 버튼이 다음 줄 오른쪽으로 내려간다 */
+.ed-actions{flex-shrink:1;min-width:0;flex-wrap:wrap;justify-content:flex-end;row-gap:var(--s1)}
+.ed-actions .pickfilters > .controls{flex-wrap:nowrap;overflow:visible;justify-content:flex-end}
 .ed-more{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:48px;padding:56px 0 80px;border-top:1px solid var(--ink)}
 .ed-actions .pickfilters{position:relative}
 .ed-actions .pickfilters .filterpanel{position:absolute;right:0;top:calc(100% + 6px);z-index:5;width:360px;background:var(--bg);text-align:left}
