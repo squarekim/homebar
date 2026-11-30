@@ -236,7 +236,11 @@ export function TodayEditorial({ list, filters, emptyText }: {
         {isNew ? <Welcome /> : <div>
           <h2 className="ask">오늘 뭐 마실까</h2>
           <p className="asksub">{list.length
-            ? `제조 가능 ${list.length}종 / 추천 순으로 표시`
+            ? (() => {
+              const w = list.filter((r) => r.kind === 'whisky').length;
+              const c = list.length - w;
+              return `${[c && `만들 수 있는 칵테일 ${c}잔`, w && `가진 위스키 ${w}병`].filter(Boolean).join(' · ')} / 추천 순으로 표시`;
+            })()
             : '조건에 맞는 잔 없음 · 필터를 바꿔 보기'}</p>
           <LikedNext pool={list} />
         </div>}
