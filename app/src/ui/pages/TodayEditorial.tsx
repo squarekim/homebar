@@ -276,7 +276,16 @@ export function TodayEditorial({ list, filters, emptyText }: {
                 );
               })}
             </ol>
-            {list.length > 12 && <button className="lnk" onClick={() => goTab('cocktails')}>전체 메뉴에서 +{list.length - 12}잔 더 보기 →</button>}
+            {list.length > 12 && (() => {
+              // 목록 밖으로 밀린 잔을 종류별로 — 칵테일은 칵테일 메뉴로, 위스키는 위스키 화면으로
+              const rest = list.slice(12);
+              const ck = rest.filter((r) => r.kind === 'cocktail').length;
+              const wk = rest.length - ck;
+              return <>
+                {ck > 0 && <button className="lnk" onClick={() => goTab('cocktails')}>칵테일 메뉴에서 +{ck}잔 더 보기 →</button>}
+                {wk > 0 && <button className="lnk" onClick={() => goTab('whisky')}>위스키 화면에서 +{wk}병 더 보기 →</button>}
+              </>;
+            })()}
           </aside>
         )}
       </div>
