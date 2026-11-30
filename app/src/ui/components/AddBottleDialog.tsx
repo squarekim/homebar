@@ -85,13 +85,14 @@ export function AddBottleDialog({ open, onClose, initialQuery = '' }: { open: bo
   const [region, setRegion] = useState('');
   const [casks, setCasks] = useState<string[]>([]);
   const [chars, setChars] = useState<string[]>([]);
+  const [added, setAdded] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     if (!open) return;
     setStep('search'); setQ(initialQuery); setPicked(null);
     setName(''); setCategory('whisky'); setAbv(''); setVolume(''); setQty(1);
     setNote(''); setIngName(''); setLink(true); setDetail(false); setSaving(false);
-    setOrigin('스카치'); setType('싱글몰트'); setRegion(''); setCasks([]); setChars([]);
+    setOrigin('스카치'); setType('싱글몰트'); setRegion(''); setCasks([]); setChars([]); setAdded(new Set());
   }, [open, initialQuery]);
 
   const hits = useMemo(() => (open ? searchLiquor(q, { limit: 8 }) : []), [q, open]);
@@ -136,6 +137,15 @@ export function AddBottleDialog({ open, onClose, initialQuery = '' }: { open: bo
     const ing = guessIngredientName('whisky', '블렌디드 스카치');
     setIngName(ing ?? ''); setLink(!!ing);
     setStep('manual');
+  };
+
+  const quickAdd = async (item: LiquorMasterItem) => {
+    const d = draftFromMaster(item, {});
+    try {
+      await bottleService.add(d, { linkIngredient: !!d.ingredientName });
+      setAdded((s) => new Set(s).add(item.id));
+      toast(`${d.name} 넣었어요`);
+    } catch (e) { toast('저장하지 못했어요: ' + (e as Error).message); }
   };
 
   const pickCategory = (c: LiquorCategory) => {
@@ -193,7 +203,8 @@ export function AddBottleDialog({ open, onClose, initialQuery = '' }: { open: bo
                     {q.trim() !== '' && (
             <div className="list" style={{ marginTop: 10 }}>
               {hits.map(({ item, matched }) => (
-                <button className="card row" key={item.id} onClick={() => choose(item)}>
+                <div className="quickadd" key={item.id}>
+                <button className="card row" onClick={() => choose(item)}>
                   <h3>{item.nameKo}{matched !== 'exact' && matched !== 'partial' && <em>{matched === 'alias' ? '별칭' : '유사'}</em>}</h3>
                   <div className="hint sub">{item.nameEn}</div>
                   <div className="meta">
@@ -204,6 +215,9 @@ export function AddBottleDialog({ open, onClose, initialQuery = '' }: { open: bo
                     {MASTER_MAKER_NOTES[item.id] && <span className="mi note">{noteTag(MASTER_MAKER_NOTES[item.id])}</span>}
                   </div>
                 </button>
+                {/* 확인 화면 없이 바로 — 같은 증류소 12·15·18년을 검색 한 번으로 연달아 넣는다 */}
+                <button className="btn sm" disabled={added.has(item.id)} onClick={() => quickAdd(item)}>{added.has(item.id) ? '넣음' : '넣기'}</button>
+                </div>
               ))}
               {hits.length === 0 && <div className="hint">검색 결과 없음 · 아래 <b>직접 추가</b></div>}
             </div>

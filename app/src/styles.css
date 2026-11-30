@@ -1002,3 +1002,8 @@ p,li,td,dd,label,.hint,.recipe .ing,.it span,.rowitem .nm,.taste{word-break:keep
   .spec .btnrow{margin-top:var(--s4)}
   .ed-more{grid-template-columns:minmax(0,1fr);gap:var(--s4);padding:var(--s4) 0}
 }
+
+/* 술 추가 검색 결과 — 줄마다 오른쪽에 '넣기' */
+.quickadd{display:flex;align-items:center;gap:var(--s1)}
+.quickadd > .card{flex:1 1 auto;min-width:0}
+.quickadd > .btn{flex:none}
