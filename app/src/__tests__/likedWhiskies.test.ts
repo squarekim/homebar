@@ -25,3 +25,14 @@ describe('좋아한 위스키 (TODO W2·W3)', () => {
     expect(top!.reasons).toEqual(['발베니 12와 같은 스페이사이드·셰리 캐스크', '맥캘란 12와 같은 스페이사이드·셰리 캐스크']);
   });
 });
+
+import { countAmount, scaledAmount } from '../services/scaleAmount';
+describe('개수 단위 표기 (TODO W4 곁가지)', () => {
+  it('대시·티스푼은 ml 로 바꾸지 않고 잔 수만큼 곱한다', () => {
+    expect(countAmount(1, 'dash', 1)).toBe('1dash');
+    expect(countAmount(2, 'dash', 4)).toBe('8dash');
+    expect(countAmount(0.5, '바스푼', 2)).toBe('1바스푼');
+    expect(countAmount(45, 'ml', 2)).toBeNull();
+    expect(scaledAmount(45, 2, 'ml')).toBe('90ml');
+  });
+});

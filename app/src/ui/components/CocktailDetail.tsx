@@ -14,7 +14,7 @@ import { referenceRepo } from '../../repositories/referenceRepo';
 import { evaluateCocktail, STATUS_LEAD_KO } from '../../services/availabilityService';
 import { FlavorBars, Term, ChipRow } from './common';
 import { useEffect, useState } from 'react';
-import { scaledAmount, myRatio, saveMyRatio, type AmountUnit } from '../../services/scaleAmount';
+import { countAmount, scaledAmount, myRatio, saveMyRatio, type AmountUnit } from '../../services/scaleAmount';
 import { GlassArt } from './GlassArt';
 import { glassOf, garnishParts, GLASS_LABEL_KO } from '../../data/drinkVisual';
 import { methodSteps } from '../../data/beginnerGuide';
@@ -147,6 +147,8 @@ export function CocktailDetail({ id }: { id: string }) {
               const swapId = has ? undefined : (subMap.get(ing.ingredientId) ?? []).find((s) => heldIds.has(s));
               const swap = swapId ? referenceRepo.ingredientById(swapId)?.name : undefined;
               const off = !has && !swap && !ing.optional;
+              // 대시·티스푼 같은 개수 단위는 ±5ml 조절을 걸지 않는다
+              const ml = countAmount(ing.amount, ing.unit, 1) ? null : ing.amountMl;
               return (
                 <div className={`ing ${off ? 'off' : ''}`.trim()} key={i}>
                   <span>
@@ -157,10 +159,10 @@ export function CocktailDetail({ id }: { id: string }) {
                     {ing.optional && <span className="opt">선택</span>}
                   </span>
                   <span className="amt">
-                    {tuning && ing.amountMl != null && <button className="chip" aria-label={`${ing.ingredientName} 5ml 줄이기`} onClick={() => nudge(i, -5, ing.amountMl!)}>−</button>}
-                    {scaledAmount(ing.amountMl == null ? null : ing.amountMl + (ratio[i] ?? 0), +servings, unit) ?? (ing.amount != null && ing.unit ? `${+(ing.amount * +servings).toFixed(2)}${ing.unit}` : null) ?? (amountOf(ing.raw, ing.ingredientName) || '적당량')}
-                    {!!ratio[i] && ing.amountMl != null && <small> ({ratio[i]! > 0 ? '+' : ''}{ratio[i]}ml)</small>}
-                    {tuning && ing.amountMl != null && <button className="chip" aria-label={`${ing.ingredientName} 5ml 늘리기`} onClick={() => nudge(i, 5, ing.amountMl!)}>+</button>}
+                    {tuning && ml != null && <button className="chip" aria-label={`${ing.ingredientName} 5ml 줄이기`} onClick={() => nudge(i, -5, ml)}>−</button>}
+                    {countAmount(ing.amount, ing.unit, +servings) ?? scaledAmount(ing.amountMl == null ? null : ing.amountMl + (ratio[i] ?? 0), +servings, unit) ?? (ing.amount != null && ing.unit ? `${+(ing.amount * +servings).toFixed(2)}${ing.unit}` : null) ?? (amountOf(ing.raw, ing.ingredientName) || '적당량')}
+                    {!!ratio[i] && ml != null && <small> ({ratio[i]! > 0 ? '+' : ''}{ratio[i]}ml)</small>}
+                    {tuning && ml != null && <button className="chip" aria-label={`${ing.ingredientName} 5ml 늘리기`} onClick={() => nudge(i, 5, ml)}>+</button>}
                   </span>
                 </div>
               );

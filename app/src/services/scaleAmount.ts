@@ -23,3 +23,12 @@ export function scaledAmount(amountMl: number | null, servings: number, unit: Am
   if (unit === 'oz') return `${+(Math.round((ml / 30) * 4) / 4).toFixed(2)} oz`; // 1 oz = 30ml, 1/4 단위
   return `${+ml.toFixed(1)}ml`;
 }
+
+/** 대시·방울·티스푼·바스푼처럼 바에서 개수로 재는 단위 — ml 로 바꾸면 '0.9ml', '0 oz' 처럼 읽기 어렵다 */
+const COUNT_UNITS = new Set(['dash', 'dashes', '방울', 'drop', 'drops', 'tsp', '티스푼', '바스푼', 'tbsp']);
+
+/** 개수 단위면 잔 수만큼 곱한 개수 표기('2dash' → 2잔 '4dash'), 아니면 null */
+export function countAmount(amount: number | null, unit: string | null, servings: number): string | null {
+  if (amount == null || !unit || !COUNT_UNITS.has(unit)) return null;
+  return `${+(amount * servings).toFixed(2)}${unit}`;
+}
