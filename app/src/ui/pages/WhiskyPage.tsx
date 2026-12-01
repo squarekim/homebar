@@ -6,13 +6,14 @@
 import { cocktailWords, whiskyWords } from '../../services/tasteWords';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState, type ReactNode, useCallback } from 'react';
 import { useUI } from '../UIContext';
-import { useLogs, useWhiskies, useBottles, useBottleNotes, useHeldIds, useSubMap } from '../../hooks/useData';
+import { useWhiskies, useBottles, useBottleNotes, useHeldIds, useSubMap } from '../../hooks/useData';
 import { cocktailsForBottle } from '../../services/pairingService';
 import { STATUS_LEAD_KO } from '../../services/availabilityService';
 import { CocktailMark } from '../components/Mark';
 import { bottleNoteRepo } from '../../repositories/bottleNoteRepo';
-import { likedMatches, computeCoverage, computeRegionMaturityMatrix, simulateAdd, MATRIX_TIERS } from '../../services/whiskyDiversityService';
+import { computeCoverage, computeRegionMaturityMatrix, simulateAdd, MATRIX_TIERS } from '../../services/whiskyDiversityService';
 import { CANDIDATE_WHISKIES } from '../../data/candidateWhiskies';
+import { useLikedWhiskies } from '../../hooks/useLikedWhiskies';
 import { CLASS_FILTERS, classTags } from '../../data/whiskyClass';
 import { specOf, specTitle, specMatchesTerm, displayRegionLabel } from '../../data/whiskySpec';
 import { distilleryOfProduct } from '../../data/distilleries';
@@ -353,17 +354,8 @@ function GapView({ tabs }: { tabs: ReactNode }) {
   const sims = useMemo(() => CANDIDATE_WHISKIES
     .map((c) => ({ c, sim: simulateAdd(c.cls, whiskies) }))
     .sort((a, b) => b.sim.gain - a.sim.gain), [whiskies]);
-  // 좋아한 병 — 4점 이상이거나 '또 마실래'로 남긴 위스키 기록
-  const logs = useLogs();
-  const owned = useMemo(() => new Set(whiskies.map((w) => w.name)), [whiskies]);
-  const likes = useMemo(() => {
-    const byId = new Map(whiskies.map((w) => [w.id, w]));
-    const seen = new Set<string>();
-    return logs.filter((l) => l.drinkType === 'whisky' && (l.rating >= 4 || l.retryIntent))
-      .map((l) => byId.get(l.drinkId)).filter((w): w is NonNullable<typeof w> => !!w?.whiskyClass && !seen.has(w.id) && !!seen.add(w.id))
-      .map((w) => ({ name: w.name, cls: w.whiskyClass! }));
-  }, [logs, whiskies]);
-  const similar = useMemo(() => likedMatches(likes, CANDIDATE_WHISKIES.filter((c) => !owned.has(c.name))).slice(0, 3), [likes, owned]);
+  // 좋아한 병과 닮은 다음 병 — 취향 탭·'뭘 사면 좋을까'와 같은 계산(useLikedWhiskies)
+  const { likes, similar } = useLikedWhiskies();
 
   return (
     <>

@@ -13,6 +13,7 @@ import { tasteService } from '../../services/tasteService';
 import { deriveTasteFromLogs, logsUsedForTaste, tasteGaps, flavorWords, isNeutralTaste, summarizeLogs, TASTE_MIN_LOGS } from '../../services/flavorService';
 import { FlavorBars } from '../components/common';
 import { TasteSetup, PeopleManager } from './SettingsPage';
+import { useLikedWhiskies } from '../../hooks/useLikedWhiskies';
 
 export function TastePage() {
   const logs = useLogs();
@@ -24,6 +25,7 @@ export function TastePage() {
   const actual = useMemo(() => (sum.enough ? deriveTasteFromLogs(logs) : null), [logs, sum.enough]);
   // 마지막 백업 뒤에 새로 적은 기록 수. 3잔 넘게 쌓이면 백업을 권한다.
   const unsaved = useMemo(() => { const t = lastBackupAt(); return logs.filter((l) => Date.parse(l.date) > t).length; }, [logs]);
+  const liked = useLikedWhiskies();
   const gaps = me?.testVector && actual ? tasteGaps(me.testVector, actual) : null;
 
   return (
@@ -68,6 +70,18 @@ export function TastePage() {
           <button className={sum.enough ? 'btn' : 'btn primary'} onClick={() => goTab('starter')}>취향 찾기</button>
         </div>
       </div>
+
+      {/* 좋아한 위스키들의 공통점 — 위스키 분류 표의 '닮은 다음 병'과 같은 기준(useLikedWhiskies) */}
+      {liked.likes.length >= 2 && (
+        <div className="tastecard">
+          <div className="sechead">좋아한 위스키의 공통점</div>
+          {liked.common.length
+            ? <p>{liked.common.slice(0, 3).map((t) => `${t.trait}(${t.count}병)`).join(' · ')}</p>
+            : <p className="hint">좋아한 {liked.likes.length}병에 겹치는 지역·캐스크·캐릭터가 아직 없어요.</p>}
+          <p className="hint">4점 이상이거나 '또 마실래'로 남긴 위스키 {liked.likes.length}병 기준이에요.{liked.similar.length > 0 && ` 닮은 다음 병은 '${liked.similar[0]!.c.name}'부터 보면 좋아요.`}</p>
+          <div className="btnrow"><button className="btn" onClick={() => goTab('whisky')}>위스키 분류 표 보기</button></div>
+        </div>
+      )}
 
       {set && (
         <>

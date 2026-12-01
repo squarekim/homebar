@@ -2,6 +2,7 @@
  * 추천 조각들 — '오늘' 화면 아래의 '다르게 골라 보기'에서 펼쳐 쓴다.
  * 점수 계산은 서비스가 그대로 하고, 여기서는 목록 모양만 맞춘다.
  */
+import { useLikedWhiskies } from '../../hooks/useLikedWhiskies';
 import { useMemo, useState } from 'react';
 import { useUI } from '../UIContext';
 import { useRecommendContext } from '../../hooks/useRecommendContext';
@@ -66,6 +67,7 @@ export function ClearStockRec() {
 export function PurchaseRec() {
   const ctx = useRecommendContext();
   const buys = useMemo(() => calculatePurchases(ctx, 30), [ctx]);
+  const liked = useLikedWhiskies();
   const max = Math.max(1, ...buys.map((b) => b.addedRecipes));
   return (
     <>
@@ -81,6 +83,21 @@ export function PurchaseRec() {
           </div>
         </div>
       ))}
+      {/* 위스키 — 좋아한 병과 닮은 다음 병(위스키 분류 표·취향 탭과 같은 계산) */}
+      {liked.similar.length > 0 && (
+        <>
+          <p className="statusline">위스키 — 좋아한 병과 닮은 다음 병</p>
+          {liked.similar.map(({ c, reasons }) => (
+            <div className="rank" key={c.id}>
+              <b title="겹치는 좋아한 병 수">{reasons.length}</b>
+              <div style={{ flex: 1 }}>
+                <div style={{ fontWeight: 700 }}>{c.name}</div>
+                <div style={{ fontSize: 12, color: 'var(--dim)', marginTop: 2 }}>{reasons.slice(0, 2).join(' / ')}</div>
+              </div>
+            </div>
+          ))}
+        </>
+      )}
     </>
   );
 }

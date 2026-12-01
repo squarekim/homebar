@@ -125,3 +125,20 @@ export function likedMatches<C extends { cls: WhiskyClass }>(
     return { c, score: reasons.length, reasons };
   }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score);
 }
+
+/**
+ * 좋아한 병들의 공통점 — 두 병 이상이 같이 가진 지역·캐스크·캐릭터를 병 수 많은 순으로.
+ * likedMatches 와 같은 분류 칸(region · cask · character)을 쓴다.
+ */
+export function likedCommon(liked: { name: string; cls: WhiskyClass }[]): { trait: string; count: number }[] {
+  const n = new Map<string, number>();
+  for (const l of liked) {
+    const traits = new Set([
+      ...(l.cls.region ? [l.cls.region] : []),
+      ...l.cls.cask.map((k) => `${k} 캐스크`),
+      ...l.cls.character,
+    ]);
+    for (const t of traits) n.set(t, (n.get(t) ?? 0) + 1);
+  }
+  return [...n].filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1]).map(([trait, count]) => ({ trait, count }));
+}
