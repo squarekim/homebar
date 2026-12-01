@@ -6,6 +6,7 @@
  * '랜덤 추천' 버튼은 모바일 카드 뽑기와 같은 가중 뽑기(pickService)를 쓴다.
  * 무작위는 어느 잔을 보여 줄지에만 쓴다. 그림은 레시피 데이터로 그린다.
  */
+import { shownAs } from '../../data/ingredientLabel';
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useUI } from '../UIContext';
 import { useRecommendContext } from '../../hooks/useRecommendContext';
@@ -114,7 +115,7 @@ function SpecSheet({ ck }: { ck: Cocktail }) {
           <table className="spec-ing">
             <tbody>
               {ck.ingredients.map((ing, i) => (
-                <tr key={i}><td>{ing.ingredientName}</td><td>{amountOf(ing.raw, ing.ingredientName) || '적당량'}</td></tr>
+                <tr key={i}><td>{shownAs(ing.ingredientName)}</td><td>{amountOf(ing.raw, ing.ingredientName) || '적당량'}</td></tr>
               ))}
               {ck.garnish && <tr className="ex"><td>가니시</td><td>{ck.garnish}</td></tr>}
               <tr className="ex"><td>서빙</td><td>{GLASS_LABEL_KO[glass]} · {GLASS_ICE.has(glass) ? '얼음 위' : '얼음 없이'}</td></tr>
@@ -297,8 +298,8 @@ export function TodayEditorial({ list, filters, emptyText }: {
       {/* 3단 — 보조 정보는 같은 모양의 칸 셋으로 */}
       <div className="ed-more">
         <div className="ed-block">
-          <div className="ed-head"><span className="k">내 술장</span><small>{held.length} / {referenceRepo.ingredients().length}</small></div>
-          <p className="ed-cab">{held.slice(0, 18).map((i) => <span key={i.id}>{i.name}</span>)}{held.length > 18 && <span className="rest">외 {held.length - 18}</span>}</p>
+          <div className="ed-head"><span className="k">내 술장</span><small>체크한 재료 {held.length} / 전체 {referenceRepo.ingredients().length}</small></div>
+          <p className="ed-cab">{held.slice(0, 18).map((i) => <span key={i.id}>{shownAs(i.name)}</span>)}{held.length > 18 && <span className="rest">외 {held.length - 18}</span>}</p>
           <button className="lnk" onClick={() => { setCellarSub('stock'); goTab('cellar'); }}>재료 편집 →</button>
         </div>
         <div className="ed-block">
@@ -308,10 +309,10 @@ export function TodayEditorial({ list, filters, emptyText }: {
               {buys.map((b) => (
                 <li key={b.ingredientId}>
                   <div>
-                    <b>{b.name}</b> <span className="plus">+{b.addedRecipes}잔</span>{ctx.hasTaste && b.tasteHits > 0 && <span className="taste-hit"> · 취향 {b.tasteHits}</span>}
+                    <b>{shownAs(b.name)}</b> <span className="plus">+{b.addedRecipes}잔</span>{ctx.hasTaste && b.tasteHits > 0 && <span className="taste-hit"> · 취향 {b.tasteHits}</span>}
                     <div className="sub">{b.unlockedRecipeNames.slice(0, 3).join(', ')}{b.unlockedRecipeNames.length > 3 ? ` 외 ${b.unlockedRecipeNames.length - 3}` : ''}</div>
                   </div>
-                  <button className="btn sm" onClick={async () => { await inventoryRepo.setOwned(b.ingredientId, b.name, true); toast(`${b.name}${eul(b.name)} 체크했어요`); }}>체크</button>
+                  <button className="btn sm" onClick={async () => { await inventoryRepo.setOwned(b.ingredientId, b.name, true); toast(`${shownAs(b.name)}${eul(shownAs(b.name))} 체크했어요`); }}>체크</button>
                 </li>
               ))}
             </ul>

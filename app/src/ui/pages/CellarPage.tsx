@@ -5,6 +5,7 @@
  * 개별 제품(병)과 표준 재료는 서로 다른 집계라 한 줄에 섞지 않고 나눠 적는다.
  * 제품 소개는 위스키 화면이 맡고, 여기서는 보유 수량·용량·잔량·재료 연결만 다룬다.
  */
+import { shownAs } from '../../data/ingredientLabel';
 import { useMemo, useState } from 'react';
 import { useUI, type CellarSub } from '../UIContext';
 import { useBottles, useHeldIds, useSubMap, useInventory, inventoryRepo } from '../../hooks/useData';
@@ -50,7 +51,6 @@ export function CellarPage() {
 }
 
 /** 화면에만 다르게 보이는 이름 — 저장 키(재료 이름)는 그대로 둔다. 한국에서 부르는 말을 앞에 */
-const SHOWN_AS: Record<string, string> = { '레몬라임 소다(스프라이트/세븐업)': '레몬라임 소다(사이다·스프라이트)' };
 
 /** 보유 술 — 비교하기 쉬운 정렬된 행. 저장된 값만 적는다(없는 항목은 비워 둔다). */
 function BottleList({ bottles }: { bottles: Bottle[] }) {
@@ -234,7 +234,7 @@ function StockManager() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 8, width: '100%' }}>
                       <input type="checkbox" checked={owned} onChange={(e) => inventoryRepo.setOwned(i.id, i.name, e.target.checked)} />
                       <span>
-                        {SHOWN_AS[i.name] ?? i.name}
+                        {shownAs(i.name)}
                         {mine.length > 0 && <b className="bmine">{mine.slice(0, 2).join(' · ')}{mine.length > 2 ? ` 외 ${mine.length - 2}` : ''}</b>}
                       </span>
                       <small>{i.usageCount}</small>

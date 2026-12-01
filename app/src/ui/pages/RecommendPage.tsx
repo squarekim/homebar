@@ -2,6 +2,7 @@
  * 추천 조각들 — '오늘' 화면 아래의 '다르게 골라 보기'에서 펼쳐 쓴다.
  * 점수 계산은 서비스가 그대로 하고, 여기서는 목록 모양만 맞춘다.
  */
+import { shownAs } from '../../data/ingredientLabel';
 import { useLikedWhiskies } from '../../hooks/useLikedWhiskies';
 import { useMemo, useState } from 'react';
 import { useUI } from '../UIContext';
@@ -76,7 +77,7 @@ export function PurchaseRec() {
         <div className="rank" key={b.ingredientId}>
           <b>+{b.addedRecipes}</b>
           <div style={{ flex: 1 }}>
-            <div style={{ fontWeight: 700 }}>{b.name} <span className="pill">{b.category}</span></div>
+            <div style={{ fontWeight: 700 }}>{shownAs(b.name)} <span className="pill">{b.category}</span></div>
             <div style={{ fontSize: 12, color: 'var(--mute)' }}>만들 수 있는 잔 {b.beforeCount}종 → {b.afterCount}종{ctx.hasTaste && b.tasteHits > 0 ? ` · 취향에 맞는 잔 ${b.tasteHits}` : ''}</div>
             <div style={{ fontSize: 12, color: 'var(--dim)', marginTop: 2 }}>{b.reason}</div>
             <div className="bar"><i style={{ width: `${(b.addedRecipes / max) * 100}%` }} /></div>

@@ -36,3 +36,22 @@ describe('개수 단위 표기 (TODO W4 곁가지)', () => {
     expect(scaledAmount(45, 2, 'ml')).toBe('90ml');
   });
 });
+
+import { kindHit } from '../ui/listUtils';
+import { referenceRepo } from '../repositories/referenceRepo';
+describe('술 종류 한 단어 검색', () => {
+  const names = (q: string) => referenceRepo.cocktails().filter((c) => kindHit(q, c)).map((c) => c.name);
+  it("'진'은 진저비어 잔을 빼고 진이 든 잔만", () => {
+    const r = names('진');
+    expect(r).toContain('진 토닉');
+    expect(r).toContain('네그로니');
+    for (const n of ['모스코 뮬', '다크 앤 스토미', '엘 디아블로', '호스스 넥']) expect(r).not.toContain(n);
+  });
+  it("'라임'은 레몬라임 소다만 쓰는 잔을 뺀다", () => {
+    expect(names('라임')).not.toContain('레몬 소주 하이볼');
+    expect(names('라임')).toContain('다이키리');
+  });
+  it('종류 낱말이 아니면 평소 검색을 쓴다', () => {
+    expect(kindHit('진저', referenceRepo.cocktails()[0]!)).toBeNull();
+  });
+});

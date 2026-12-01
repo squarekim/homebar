@@ -17,7 +17,7 @@ import { CocktailDetail } from '../components/CocktailDetail';
 import { IngredientBrowser } from '../components/browsers';
 import { ChipRow, ChipToggle, SearchBox, StateLine, type ChipOption, FilterButton, GarnishBadge, useFilterDismiss } from '../components/common';
 import { CocktailMark } from '../components/Mark';
-import { normalize, hitsKey, cocktailKey, byReadyThenName, useGroupChips } from '../listUtils';
+import { normalize, hitsKey, kindHit, cocktailKey, byReadyThenName, useGroupChips } from '../listUtils';
 import { type AvailabilityStatus } from '../../models/types';
 
 type StatusFilter = 'all' | AvailabilityStatus;
@@ -63,7 +63,7 @@ export function CocktailsPage() {
         if (iba !== 'all' && c.iba !== iba) return false;
         if (status !== 'all' && e.status !== status) return false;
         if (buildOnly && c.methodKeys[0] !== 'build') return false;
-        return hitsKey(t, cocktailKey(c));
+        return kindHit(q, c) ?? hitsKey(t, cocktailKey(c));
       })
       .sort(byReadyThenName((x) => x.e.status, (x) => x.c.name));
   }, [q, ready, base, iba, status, buildOnly, heldIds, subMap]);

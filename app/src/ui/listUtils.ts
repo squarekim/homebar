@@ -8,6 +8,7 @@ import { statusRank } from '../services/availabilityService';
 import { allChips, type ChipOption } from './components/common';
 import { type AvailabilityStatus, type Cocktail } from '../models/types';
 import { SPELLING, QUERY_TERMS, COCKTAIL_ALIASES, INGREDIENT_ALIASES, ibaEnglishName } from '../data/searchAliases';
+import { referenceRepo } from '../repositories/referenceRepo';
 
 /** 검색어를 한 번만 다듬는다 (빈 문자열이면 "전부 통과") */
 export function normalize(q: string): string {
@@ -97,4 +98,26 @@ export function useSubTab<T extends string>(
   const [local, setLocal] = useState<T>(initial);
   const set = (v: T) => { setLocal(v); onChange?.(v); };
   return [value ?? local, set];
+}
+
+/**
+ * 술 종류·과일 한 단어 검색 — '진'이 진저비어에, '라임'이 레몬라임 소다에 걸리지 않게 한다.
+ * 검색어가 아래 낱말과 정확히 같으면 이름 부분 일치 대신 재료 분류(또는 재료 이름 앞머리)로 찾는다.
+ * 칵테일 이름에 그 낱말이 단어로 들어간 잔('진 토닉', '보드카 토닉')은 그대로 찾는다.
+ */
+const KIND_QUERY: Record<string, { cats?: string[]; prefix?: string }> = {
+  진: { cats: ['진'] }, 보드카: { cats: ['보드카'] }, 럼: { cats: ['럼'] }, 위스키: { cats: ['위스키'] },
+  브랜디: { cats: ['브랜디'] }, 데킬라: { cats: ['데킬라·아가베'] }, 테킬라: { cats: ['데킬라·아가베'] },
+  리큐르: { cats: ['리큐르'] }, 와인: { cats: ['베르무트·와인'] },
+  라임: { prefix: '라임' }, 레몬: { prefix: '레몬' }, 오렌지: { prefix: '오렌지' },
+};
+let ingCat: Map<string, string> | null = null;
+/** 한 단어 종류 검색이면 칵테일이 걸리는지(true/false), 아니면 null(평소 검색을 쓴다) */
+export function kindHit(q: string, c: Cocktail): boolean | null {
+  const rule = KIND_QUERY[q.trim()];
+  if (!rule) return null;
+  ingCat ??= new Map(referenceRepo.ingredients().map((i) => [i.name, i.category]));
+  const word = q.trim();
+  if (c.name.split(/[\s()·]+/).includes(word)) return true;
+  return c.ingredients.some((i) => (rule.cats ? rule.cats.includes(ingCat!.get(i.ingredientName) ?? '') : i.ingredientName.startsWith(rule.prefix!)));
 }

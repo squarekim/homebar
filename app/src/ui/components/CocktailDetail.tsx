@@ -5,6 +5,7 @@
  *   이름·이미지 → 맛과 제조 가능 상태(없는 재료 이름까지) → 재료와 용량(없는 줄에 표시) → 만드는 법 → 기록하기 → (펼침) 수치·분류·출처.
  * 만드는 순서는 DB 에 없다. 지어내지 않고 원문 조주 방식만 적는다.
  */
+import { shownAs } from '../../data/ingredientLabel';
 import { cocktailWords } from '../../services/tasteWords';
 import { useUI } from '../UIContext';
 import { useHeldIds, useSubMap } from '../../hooks/useData';
@@ -152,7 +153,7 @@ export function CocktailDetail({ id }: { id: string }) {
               return (
                 <div className={`ing ${off ? 'off' : ''}`.trim()} key={i}>
                   <span>
-                    {swap ? <s>{ing.ingredientName}</s> : ing.ingredientName}
+                    {swap ? <s>{shownAs(ing.ingredientName)}</s> : shownAs(ing.ingredientName)}
                     {swap && <span className="swap">→ {swap}{ro(swap)} 대체</span>}
                     {!swap && ing.substitute && <span className="tag">대체 재료</span>}
                     {off && <span className="lackmark">없음</span>}
