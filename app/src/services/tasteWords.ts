@@ -14,7 +14,7 @@ import { flavorWords } from './flavorService';
 import { ingredientFlavor } from '../data/adapters';
 
 /** 베이스가 되는 술의 분류 — 이 재료들은 "그 잔만의 맛"을 고를 때 뺀다 */
-const SPIRIT_CATEGORIES = new Set(['위스키', '진', '보드카', '럼', '데킬라·아가베', '브랜디']);
+const SPIRIT_CATEGORIES = new Set(['위스키', '진', '보드카', '럼', '데킬라·아가베', '브랜디', '소주·맥주']);
 
 const SWEETENER = '시럽·감미';
 

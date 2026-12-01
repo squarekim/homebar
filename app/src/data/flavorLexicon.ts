@@ -20,6 +20,7 @@ const CATEGORY_BASE: Record<string, Partial14> = {
   '리큐르': { sweet: 6 },
   '비터·아페리티프': { herbal: 6, spice: 5, citrus: 2 },
   '베르무트·와인': { herbal: 4, fruit: 4, floral: 3, sweet: 3, body: 2 },
+  '소주·맥주': { body: 2, sweet: 1 },
   '주스·과즙': { fruit: 6, citrus: 4, sweet: 2 },
   '탄산·음료': {},
   '시럽·감미': { sweet: 9 },

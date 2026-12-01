@@ -20,7 +20,7 @@ export function visualEffectOf(cocktail: Cocktail): VisualEffect {
   const names = cocktail.ingredients.filter((i) => !i.optional)
     .map((i) => i.ingredientName.replace(/\s+/g, '').toLowerCase());
   return {
-    bubbles: names.some((n) => /탄산|토닉워터|진저에일|진저비어|콜라|샴페인|프로세코|소다|sodawater|sparklingwater|tonicwater|gingerale|gingerbeer|cola|champagne|prosecco/.test(n)),
+    bubbles: names.some((n) => /탄산|토닉워터|진저에일|진저비어|콜라|샴페인|프로세코|소다|맥주|beer|sodawater|sparklingwater|tonicwater|gingerale|gingerbeer|cola|champagne|prosecco/.test(n)),
     foam: names.some((n) => /계란흰자|계란흰자위|달걀흰자|생크림|eggwhite|heavycream|freshcream|whippingcream/.test(n))
       || /dry[\s-]*shake|드라이\s*셰이크|드라이\s*쉐이크/i.test(cocktail.method),
   };
@@ -67,6 +67,7 @@ const COLOR: Record<string, [string, number]> = {
   '패션프루트 퓨레': ['#E8A32B', .7], '복숭아 퓨레': ['#F0B678', .6], '사탕수수 주스 또는 시럽': ['#E8D9A8', .2],
   // 탄산·음료
   '탄산수': ['#FFFFFF', 0], '무향 탄산': ['#FFFFFF', 0], '토닉워터': ['#FFFFFF', .02],
+  '소주': ['#FFFFFF', .02], '맥주': ['#E9B949', .55],
   '진저에일': ['#E3C489', .3], '진저비어': ['#E0BE7C', .35], '콜라': ['#3A1C0E', .95],
   '레몬라임 소다(스프라이트/세븐업)': ['#FFFFFF', .02], '에스프레소': ['#2E1608', 1],
   '뜨거운 커피': ['#3A1C0C', .95], '홍차(냉침)': ['#8A4A1E', .6], '자몽 소다(스쿼트/프레스카)': ['#F2B49E', .4],
@@ -215,7 +216,7 @@ export function liquidLayers(ck: Cocktail): LiquidStop[] | null {
   return [{ at: 0, color: layer }, { at: f * 0.6, color: layer }, { at: Math.min(1, f + 0.3), color: base }, { at: 1, color: base }];
 }
 
-const FIZZ = ['탄산수', '무향 탄산', '토닉워터', '진저에일', '진저비어', '콜라', '레몬라임 소다(스프라이트/세븐업)', '자몽 소다(스쿼트/프레스카)'];
+const FIZZ = ['맥주', '탄산수', '무향 탄산', '토닉워터', '진저에일', '진저비어', '콜라', '레몬라임 소다(스프라이트/세븐업)', '자몽 소다(스쿼트/프레스카)'];
 const BUBBLY = ['샴페인', '프로세코'];
 const CREAMY = ['생크림', '우유', '코코넛 크림', '아이리시 크림(베일리스)'];
 const HOT = ['뜨거운 커피'];

@@ -11,7 +11,7 @@ import { EITHER_OF } from '../data/adapters';
 import { type Cocktail, type AvailabilityResult, type AvailabilityStatus } from '../models/types';
 import { referenceRepo } from '../repositories/referenceRepo';
 
-const SPIRIT_CATEGORIES = new Set(['위스키', '진', '보드카', '럼', '데킬라·아가베', '브랜디']);
+const SPIRIT_CATEGORIES = new Set(['위스키', '진', '보드카', '럼', '데킬라·아가베', '브랜디', '소주·맥주']);
 
 export function evaluateCocktail(
   ck: Cocktail,
