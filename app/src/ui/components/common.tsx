@@ -1,4 +1,5 @@
 import { isOfficialNote, noteSourceLabel } from '../../data/makerNoteSource';
+import { shownAs } from '../../data/ingredientLabel';
 import { useEffect, useState, type ReactNode, type SyntheticEvent } from 'react';
 import { type AvailabilityStatus, type FlavorVector, FLAVOR_AXES, FLAVOR_LABELS_KO, type RecommendationResult, type MakerNote, type BottleBadge, type WhiskyClass, type DrinkLog, SERVING_LABELS_KO } from '../../models/types';
 import { STATUS_LABEL_KO, STATUS_SENTENCE_KO } from '../../services/availabilityService';
@@ -133,7 +134,7 @@ export function StateLine({ status, lack }: { status: AvailabilityStatus; lack?:
   const missing = (status === 'MISSING' || status === 'UNAVAILABLE') && lack && lack.length > 0;
   return (
     <span className={`state s-${status}`}>
-      {missing ? `${lack.slice(0, 2).join(' · ')}${lack.length > 2 ? ` 외 ${lack.length - 2}` : ''} 없음` : short}
+      {missing ? `${lack.slice(0, 2).map(shownAs).join(' · ')}${lack.length > 2 ? ` 외 ${lack.length - 2}` : ''} 없음` : short}
     </span>
   );
 }
