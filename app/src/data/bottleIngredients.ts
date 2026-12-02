@@ -27,7 +27,7 @@ export const NODE_TO_INGREDIENTS: Record<string, string[]> = {
   'b.xo': ['XO 브랜디(코냑 외)'],
   // 리큐르
   'lq.coffee.kah': ['깔루아(커피 리큐르)'],
-  'lq.elderflower': ['엘더플라워 코디얼', '기타 리큐르'],
+  'lq.elderflower': ['엘더플라워 리큐르(생제르맹)'],   // 생제르맹은 리큐르다. 무알코올 코디얼과 섞지 않는다
   'lq.midori': ['미도리'],
   'lq.amaretto': ['아마레토'],
   'lq.drambuie': ['드람부이'],
@@ -42,8 +42,8 @@ export const NODE_TO_INGREDIENTS: Record<string, string[]> = {
   'lq.campari': ['캄파리'],
   'lq.irishcream': ['아이리시 크림(베일리스)'],
   'lq.cinnamon': ['시나몬 리큐르(시에가)'],
-  'lq.greentea': ['기타 리큐르'],
-  'lq.etc': ['기타 리큐르'],
+  'lq.greentea': [],                // 녹차 리큐르를 쓰는 레시피가 없다
+  'lq.etc': [],                     // 이름 없는 '기타 리큐르'로 묶으면 아무 리큐르 병이 엘더플라워·패션프루트 자리를 채운다
   // 주스·상비품
   'j.lemon': ['레몬즙'], 'j.lime': ['라임즙'], 'j.orange': ['오렌지 주스'],
   'j.cranberry': ['크랜베리 주스'], 'j.grapefruit': ['자몽 주스'],

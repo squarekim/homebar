@@ -49,6 +49,7 @@ const NAME_RULES: Array<[RegExp, Partial14]> = [
   [/피치|복숭아|슈납스|애프리콧|살구|apricot/i, { fruit: 8, sweet: 5 }],
   [/라즈베리|산딸기|딸기|베리|블루베리/i, { fruit: 7, sweet: 4 }],
   [/파인애플/i, { fruit: 7, sweet: 3, citrus: 1 }],
+  [/패션\s*프루트|passion/i, { fruit: 8, citrus: 4, sweet: 4 }],
   [/크랜베리/i, { fruit: 6, citrus: 3 }],
   [/사과|애플|calvados|칼바도스/i, { fruit: 7, sweet: 3 }],
   [/포도|grape/i, { fruit: 6, sweet: 3 }],
@@ -77,7 +78,7 @@ const NAME_RULES: Array<[RegExp, Partial14]> = [
   [/유자/i, { citrus: 8, floral: 2 }],
   // 스파이스
   [/진저|생강|ginger/i, { spice: 6 }],
-  [/시나몬|계피|넛맥|육두구|정향|클로브|후추|페퍼/i, { spice: 7, nutty: 2 }],
+  [/시나몬|계피|넛맥|육두구|정향|클로브|후추|페퍼|올스파이스|allspice/i, { spice: 7, nutty: 2 }],
   [/앙고스투라|비터스|bitters|앙고|페이쇼드/i, { spice: 7, herbal: 5, oak: 2 }],
   [/캄파리|아페롤|campari|aperol/i, { herbal: 6, citrus: 4, fruit: 3, sweet: 3 }],
   [/베르무트|vermouth/i, { herbal: 5, fruit: 3, floral: 3, sweet: 3 }],

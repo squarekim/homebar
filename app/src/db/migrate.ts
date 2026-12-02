@@ -28,7 +28,7 @@ const EXAMPLE_KEY = 'homebar.exampleInventory';
 export function isExampleOn(): boolean { try { return localStorage.getItem(EXAMPLE_KEY) === '1'; } catch { return false; } }
 export function setExample(on: boolean): void { try { if (on) localStorage.setItem(EXAMPLE_KEY, '1'); else localStorage.removeItem(EXAMPLE_KEY); } catch { /* 저장이 막혀도 계속 */ } }
 
-const SEED_VERSION = 6;
+const SEED_VERSION = 7;
 /**
  * 버전마다 새로 생긴 재료 — 이미 시드된 기기에도 재고 줄(미보유)과 그 재료의 대체 관계만 더한다.
  * 사용자가 지운 대체 관계를 되살리지 않도록, 그 버전에 처음 생긴 재료의 것만 넣는다.
@@ -37,6 +37,8 @@ const SEED_VERSION = 6;
  */
 const ADDED_IN: Record<number, string[]> = {
   2: ['오렌지 큐라소'],
+  // 7: '기타 리큐르'를 레시피가 쓰는 술로 나눴다(scripts/splitOtherLiqueur.mjs). 소주·맥주는 addKoreanBasics 에서 생겼다
+  7: ['엘더플라워 리큐르(생제르맹)', '헤이즐넛 리큐르(프란젤리코)', '패션프루트 리큐르', '올스파이스 드램', '소주', '맥주'],
   // 3: 한 레시피에만 쓰이던 병에 대체 관계를 더했다(이미 있는 재료라 재고 줄은 그대로, 대체 관계만 들어간다)
   // 5: 좁게 적힌 재료를 같은 술의 넓은 이름으로 잇는 대체 관계만 더한다
   5: ['쿠바산 화이트 럼', '100% 아가베 데킬라', '버번 또는 라이'],
@@ -69,7 +71,7 @@ export async function ensureSeeded(): Promise<void> {
   const now = Date.now();
   const untouchedElsewhere = (await db.userBottles.count()) === 0 && (await db.drinkLogs.count()) === 0;
 
-  await db.transaction('rw', db.inventory, db.tasteProfiles, db.substitutions, db.meta, async () => {
+  await db.transaction('rw', [db.inventory, db.tasteProfiles, db.substitutions, db.meta, db.userBottles], async () => {
     // 재고 시드 (기존 레코드가 없을 때만)
     const invCount = await db.inventory.count();
     if (invCount === 0) {
@@ -123,9 +125,49 @@ export async function ensureSeeded(): Promise<void> {
       }
     }
 
+    // 7: '기타 리큐르' 재고를 나눈 술로 옮긴다
+    if (typeof seeded?.value === 'number' && seeded.value < 7) await splitOtherLiqueurStock(now);
+
     await db.meta.put({ key: 'seedVersion', value: SEED_VERSION });
     if (legacy) await db.meta.put({ key: 'legacyImported', value: now });
   });
+}
+
+const OTHER_LIQUEUR = '기타 리큐르';
+/** 기준 DB 병 → 그 병이 채우는 나눈 리큐르 (병을 등록할 때 재고에 켜진 것을 되짚는다) */
+const SPLIT_BY_MASTER: Record<string, string> = {
+  m_stgermain: '엘더플라워 리큐르(생제르맹)',
+  m_frangelico: '헤이즐넛 리큐르(프란젤리코)',
+};
+/**
+ * '기타 리큐르' 한 칸이 리큐르 여섯 자리를 대신하던 재고를 나눈 술로 옮긴다(시드 버전 7).
+ * - 생제르맹·프란젤리코 병을 넣어 둔 기기: 그 병의 술을 켠다.
+ * - 직접 체크했거나 원본 컬렉션으로 켜진 '기타 리큐르'(병으로 설명되지 않는 것): 엘더플라워로 옮긴다.
+ *   그 칸을 쓰던 레시피 여섯 중 셋이 엘더플라워이고, 원본 컬렉션의 그 병도 생제르맹이다.
+ * - 예거마이스터·리몬첼로처럼 칵테일에 안 쓰는 병 때문에 켜진 것이면 아무것도 켜지 않는다.
+ * 병에 적어 둔 표준 재료도 새 이름으로 바꾸고, 옛 재고 줄은 지운다.
+ */
+async function splitOtherLiqueurStock(now: number): Promise<void> {
+  const oldId = ingredientIdOf(OTHER_LIQUEUR);
+  const old = await db.inventory.get(oldId);
+  const bottles = await db.userBottles.toArray();
+  const turnOn = new Set<string>();
+  let fromOtherBottle = false;
+  for (const b of bottles) {
+    const to = b.masterId ? SPLIT_BY_MASTER[b.masterId] : undefined;
+    if (to) {
+      turnOn.add(to);
+      await db.userBottles.put({ ...b, ingredientId: ingredientIdOf(to), ingredientName: to });
+    } else if (b.ingredientName === OTHER_LIQUEUR) {
+      fromOtherBottle = true;
+      await db.userBottles.put({ ...b, ingredientId: undefined, ingredientName: undefined });
+    }
+  }
+  if (old?.owned && turnOn.size === 0 && !fromOtherBottle) turnOn.add('엘더플라워 리큐르(생제르맹)');
+  for (const name of turnOn) {
+    await db.inventory.put({ ingredientId: ingredientIdOf(name), ingredientName: name, owned: true, remaining: old?.remaining || 100, updatedAt: now });
+  }
+  if (old) await db.inventory.delete(oldId);
 }
 
 /** 예시 재고 켜기 — 공개 배포는 기본 홈바 세트, 개인 빌드는 원본 컬렉션 */

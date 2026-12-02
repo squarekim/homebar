@@ -12,6 +12,8 @@
  *    결정과 보류 항목은 드라이브 '칵테일 입문 안내서 (검토 반영)'에 적었다.
  * 건강 안내('마시기 전에')도 여기 둔다(2026-11-12, 설정에서 옮김). 형량·g 단위 음주량은 법과 기준이 바뀌면 틀려서 넣지 않는다.
  */
+import { type Cocktail } from '../models/types';
+import { glassOf } from './drinkVisual';
 export interface GuideSource { label: string; url: string; }
 export interface GuideCard {
   title: string;
@@ -287,4 +289,31 @@ const METHOD_SHORT: Record<string, string[]> = {
 };
 export function methodSteps(key: string): string[] {
   return METHOD_SHORT[key] ?? [];
+}
+
+/** 얼음을 담지 않는 잔 — 이 잔에 내는 빌드를 '잔에 얼음 가득'으로 시작하면 틀린다(IBA 미모사·키르·샴페인 칵테일) */
+const NO_ICE_GLASS = new Set(['coupe', 'martini', 'flute', 'shot', 'wine', 'mug']);
+const FIZZ = /샴페인|프로세코|스파클링|탄산|소다|토닉|진저에일|진저비어|콜라|맥주/;
+
+/**
+ * 레시피 한 잔에 맞춘 방법별 순서. 빌드만 잔과 재료에 따라 달라진다.
+ * - 뜨거운 재료가 있으면 잔을 데우고, 생크림은 위에 띄운다(IBA 아이리시 커피).
+ * - 얼음 없는 잔이면 차갑게 둔 잔에 재료 목록 순서대로 붓는다. 목록은 원문이 붓는 순서다.
+ * - 셰이크·스터 뒤에 오는 빌드는 이미 따라 둔 잔을 채우는 일이라 그 부분만 남긴다(IBA 프렌치 75).
+ * 얼음 잔은 공통 순서 그대로다.
+ */
+export function methodStepsFor(ck: Cocktail, key: string): string[] {
+  if (key !== 'build') return methodSteps(key);
+  const names = ck.ingredients.filter((i) => !i.optional).map((i) => i.ingredientName);
+  const fizz = names.some((n) => FIZZ.test(n));
+  if (names.some((n) => n.startsWith('뜨거운'))) {
+    const cream = names.includes('생크림');
+    return ['잔을 뜨거운 물로 데워 두기', cream ? '생크림을 뺀 재료를 붓고 저어 녹이기' : '재료를 붓고 젓기', ...(cream ? ['생크림은 숟가락 등에 대고 위에 띄우기'] : [])];
+  }
+  if (!NO_ICE_GLASS.has(glassOf(ck))) return methodSteps(key);
+  const at = ck.methodKeys.indexOf('build');
+  if (ck.methodKeys.slice(0, at).some((k) => k === 'shake' || k === 'stir')) {
+    return [fizz ? '스파클링 와인·탄산을 잔 벽을 따라 천천히 채우기' : '남은 재료로 잔 채우기', '가볍게 젓기'];
+  }
+  return ['차갑게 둔 잔에 재료 목록 순서대로 붓기', ...(fizz ? ['스파클링 와인·탄산은 잔 벽을 따라 천천히'] : []), '가볍게 젓기'];
 }

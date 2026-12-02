@@ -57,8 +57,8 @@ export function TastePage() {
         })()}
         {!sum.enough && (
           <div className="tprog">
-            <div className="tprog-row"><span>취향 분석까지</span><span>{Math.min(sum.count, TASTE_MIN_LOGS)} / {TASTE_MIN_LOGS}잔</span></div>
-            <progress max={TASTE_MIN_LOGS} value={Math.min(sum.count, TASTE_MIN_LOGS)} />
+            <div className="tprog-row"><span>취향 분석까지</span><span>{Math.min(sum.tasteCount, TASTE_MIN_LOGS)} / {TASTE_MIN_LOGS}잔</span></div>
+            <progress max={TASTE_MIN_LOGS} value={Math.min(sum.tasteCount, TASTE_MIN_LOGS)} />
           </div>
         )}
         <div className="btnrow">

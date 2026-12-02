@@ -18,7 +18,7 @@ import { useEffect, useState } from 'react';
 import { countAmount, scaledAmount, myRatio, saveMyRatio, type AmountUnit } from '../../services/scaleAmount';
 import { GlassArt } from './GlassArt';
 import { glassOf, garnishParts, GLASS_LABEL_KO } from '../../data/drinkVisual';
-import { methodSteps } from '../../data/beginnerGuide';
+import { methodStepsFor } from '../../data/beginnerGuide';
 import { METHOD_LABELS_KO, type Cocktail, type RecommendationResult } from '../../models/types';
 
 /** 받침이 있으면 '으로', 없으면 '로' — 레몬즙으로 / 코앵트로로 */
@@ -191,11 +191,11 @@ export function CocktailDetail({ id }: { id: string }) {
         </div>
       </div>
 
-      {/* ④ 만드는 방식 — 방법별 공통 순서(머들은 잔마다 달라 뺐다) */}
-      {ck.methodKeys.filter((k) => k !== 'muddle' && methodSteps(k).length > 0).slice(0, 2).map((k) => (
+      {/* ④ 만드는 방식 — 방법별 순서, 빌드는 잔과 재료에 맞춘다(머들은 잔마다 달라 뺐다) */}
+      {ck.methodKeys.filter((k) => k !== 'muddle' && methodStepsFor(ck, k).length > 0).slice(0, 2).map((k) => (
         <div className="steps" key={k}>
           <div className="stepshead">{METHOD_LABELS_KO[k]}</div>
-          <ol>{methodSteps(k).map((t, i) => <li key={i}>{t}</li>)}</ol>
+          <ol>{methodStepsFor(ck, k).map((t, i) => <li key={i}>{t}</li>)}</ol>
         </div>
       ))}
 

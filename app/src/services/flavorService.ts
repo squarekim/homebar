@@ -128,6 +128,8 @@ export function topAxes(v: FlavorVector, n = 3): FlavorAxis[] {
 export const TASTE_MIN_LOGS = 3;
 export interface LogSummary {
   count: number; enough: boolean; avg: number; retry: number;
+  /** 취향 계산에 실제로 쓰이는 잔 수(logsUsedForTaste) — 진행 막대와 enough 가 같은 수를 본다 */
+  tasteCount: number;
   /** 종류별 잔 수 — 칵테일 / 위스키 / 그 밖 */
   kinds: { cocktail: number; whisky: number; other: number };
   /** 여러 번 마신 잔(많이 마신 순) */
@@ -137,6 +139,7 @@ export interface LogSummary {
 }
 export function summarizeLogs(logs: DrinkLog[], n = 3): LogSummary {
   const count = logs.length;
+  const tasteCount = logsUsedForTaste(logs).length;
   const byName = new Map<string, { n: number; best: number }>();
   const kinds = { cocktail: 0, whisky: 0, other: 0 };
   for (const l of logs) {
@@ -147,8 +150,9 @@ export function summarizeLogs(logs: DrinkLog[], n = 3): LogSummary {
   const names = [...byName].map(([name, e]) => ({ name, ...e }));
   const ko = (a: { name: string }, b: { name: string }) => a.name.localeCompare(b.name, 'ko');
   return {
-    // 취향 분석은 맛을 평가한 기록으로만 하므로 그 수로 센다
-    count, enough: logs.filter((l) => Object.keys(l.flavorRatings ?? {}).length > 0).length >= TASTE_MIN_LOGS,
+    // 취향 분석은 deriveTasteFromLogs 가 쓰는 기록(맛 평가 + 3점 이상)으로만 하므로 그 수로 센다.
+    // 예전엔 막대는 전체 기록 수, enough 는 맛 평가 수, 안내문은 3점 이상 수를 봐서 "3 / 3잔"인데 분석이 안 됐다
+    count, tasteCount, enough: tasteCount >= TASTE_MIN_LOGS,
     avg: count ? logs.reduce((s, l) => s + l.rating, 0) / count : 0,
     retry: logs.filter((l) => l.retryIntent).length,
     kinds,
