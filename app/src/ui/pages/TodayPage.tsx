@@ -33,7 +33,7 @@ const QUICKS: { v: Quick; label: string }[] = [
   { v: 'fresh', label: '상하기 전에' },
 ];
 /** 며칠 안에 상하는 재료. 날짜를 적지 않으니 '가지고 있으면 먼저 쓰자'는 뜻으로만 쓴다. */
-const PERISHABLE = new Set(['라임즙', '레몬즙', '라임', '레몬', '민트 잎', '계란흰자', '계란 노른자', '우유', '크림', '오렌지 주스', '파인애플 주스', '자몽 주스']);
+const PERISHABLE = new Set(['라임즙', '레몬즙', '라임', '레몬', '민트 잎', '계란흰자', '계란 노른자', '우유', '생크림', '오렌지 주스', '파인애플 주스', '자몽 주스']);
 const usesPerishable = (id: string) => !!referenceRepo.cocktailById(id)?.ingredients.some((i) => !i.optional && PERISHABLE.has(i.ingredientName.trim()));
 /** 재료(선택 재료 제외) 3개 이하 */
 const isEasy = (id: string) => (referenceRepo.cocktailById(id)?.ingredients.filter((i) => !i.optional).length ?? 99) <= 3;

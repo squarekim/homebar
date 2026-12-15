@@ -111,6 +111,7 @@ export function likedMatches<C extends { cls: WhiskyClass }>(
 ): { c: C; score: number; reasons: string[] }[] {
   return candidates.map((c) => {
     const reasons: string[] = [];
+    let traits = 0;
     for (const l of liked) {
       const shared = [
         ...(l.cls.region && l.cls.region === c.cls.region ? [l.cls.region] : []),
@@ -120,10 +121,12 @@ export function likedMatches<C extends { cls: WhiskyClass }>(
       // 마지막 글자에 받침이 있으면 '과'
       const code = l.name.charCodeAt(l.name.length - 1) - 0xac00;
       const wa = code >= 0 && code <= 11171 && code % 28 ? '과' : '와';
+      traits += shared.length;
       if (shared.length) reasons.push(`${l.name}${wa} 같은 ${shared.join('·')}`);
     }
-    return { c, score: reasons.length, reasons };
-  }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score);
+    // 겹친 병 수만 보면 셰리 캐스크 하나 겹친 피트 위스키가 지역·캐스크가 다 겹친 병과 같은 순위가 된다
+    return { c, score: traits, reasons };
+  }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score || b.reasons.length - a.reasons.length);
 }
 
 /**

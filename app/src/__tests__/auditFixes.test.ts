@@ -88,3 +88,29 @@ describe('취향 진행 막대와 분석 기준이 같은 수를 본다 (GPT T-0
     expect(s.enough).toBe(false);
   });
 });
+
+import { likedMatches } from '../services/whiskyDiversityService';
+import { kindHit } from '../ui/listUtils';
+import type { WhiskyClass } from '../models/types';
+describe('2026-12-15 Antigravity 검토', () => {
+  it('셰리 캐스크 하나만 겹친 피트 위스키가 지역·캐스크가 다 겹친 병보다 앞서지 않는다 (#1)', () => {
+    const cls = (region: string, cask: string[], character: string[]) => ({ region, cask, character } as unknown as WhiskyClass);
+    const liked = [
+      { name: '발베니 12', cls: cls('스페이사이드', ['셰리', '버번'], []) },
+      { name: '맥캘란 12', cls: cls('스페이사이드', ['셰리', '버번'], []) },
+    ];
+    const r = likedMatches(liked, [
+      { id: 'laga', cls: cls('아일라', ['셰리'], ['피티드']) },
+      { id: 'glen', cls: cls('스페이사이드', ['셰리', '버번'], []) },
+    ]);
+    expect(r[0]!.c.id).toBe('glen');
+  });
+  it('소맥·섄디는 얼음 없이, 레몬 소주 하이볼은 얼음 잔 그대로 (#6)', () => {
+    for (const n of ['소맥', '섄디']) expect(methodStepsFor(ck(n), 'build').join(' ')).not.toContain('얼음');
+    expect(methodStepsFor(ck('레몬 소주 하이볼'), 'build')).toEqual(methodSteps('build'));
+  });
+  it("'레몬' 검색에 레몬라임 소다만 쓰는 섄디가 걸리지 않는다 (#8)", () => {
+    expect(kindHit('레몬', ck('섄디'))).toBe(false);
+    expect(kindHit('레몬', ck('레몬 소주 하이볼'))).toBe(true);
+  });
+});

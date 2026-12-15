@@ -7,6 +7,7 @@
 import { db } from './schema';
 import { ingredients, ingredientIdOf, substitutions as seedSubs } from '../data/adapters';
 import { type InventoryItem, type TasteProfile, FLAVOR_AXES, type FlavorVector } from '../models/types';
+import { liquorMasterById } from '../data/liquorMaster';
 import { IS_PUBLIC, STARTER_INVENTORY, LEGACY_STARTER_INVENTORY } from '../config';
 
 const STARTER = new Set(STARTER_INVENTORY);
@@ -28,7 +29,7 @@ const EXAMPLE_KEY = 'homebar.exampleInventory';
 export function isExampleOn(): boolean { try { return localStorage.getItem(EXAMPLE_KEY) === '1'; } catch { return false; } }
 export function setExample(on: boolean): void { try { if (on) localStorage.setItem(EXAMPLE_KEY, '1'); else localStorage.removeItem(EXAMPLE_KEY); } catch { /* 저장이 막혀도 계속 */ } }
 
-const SEED_VERSION = 7;
+const SEED_VERSION = 8;
 /**
  * 버전마다 새로 생긴 재료 — 이미 시드된 기기에도 재고 줄(미보유)과 그 재료의 대체 관계만 더한다.
  * 사용자가 지운 대체 관계를 되살리지 않도록, 그 버전에 처음 생긴 재료의 것만 넣는다.
@@ -127,6 +128,8 @@ export async function ensureSeeded(): Promise<void> {
 
     // 7: '기타 리큐르' 재고를 나눈 술로 옮긴다
     if (typeof seeded?.value === 'number' && seeded.value < 7) await splitOtherLiqueurStock(now);
+    // 8: 소주·라거 병이 재료로 이어지기 전에 넣어 둔 병을 잇는다
+    if (typeof seeded?.value === 'number' && seeded.value < 8) await linkUnlinkedBottles(now);
 
     await db.meta.put({ key: 'seedVersion', value: SEED_VERSION });
     if (legacy) await db.meta.put({ key: 'legacyImported', value: now });
@@ -168,6 +171,23 @@ async function splitOtherLiqueurStock(now: number): Promise<void> {
     await db.inventory.put({ ingredientId: ingredientIdOf(name), ingredientName: name, owned: true, remaining: old?.remaining || 100, updatedAt: now });
   }
   if (old) await db.inventory.delete(oldId);
+}
+
+/** 재료 없이 저장된 병이 지금 기준 DB에서 잇는 재료 — 희석식 소주·라거처럼 나중에 재료가 생긴 병 */
+export function relinkTarget(b: { masterId?: string | undefined; ingredientName?: string | undefined }): string | undefined {
+  if (b.ingredientName || !b.masterId) return undefined;
+  const name = liquorMasterById.get(b.masterId)?.ingredientName;
+  return name && ingredients.some((i) => i.name === name) ? name : undefined;
+}
+
+/** 재료가 생기기 전에 넣은 병(카스·참이슬 등)을 그 재료로 잇고 재고를 켠다(시드 버전 8) */
+async function linkUnlinkedBottles(now: number): Promise<void> {
+  for (const b of await db.userBottles.toArray()) {
+    const to = relinkTarget(b);
+    if (!to) continue;
+    await db.userBottles.put({ ...b, ingredientId: ingredientIdOf(to), ingredientName: to });
+    await db.inventory.put({ ingredientId: ingredientIdOf(to), ingredientName: to, owned: true, remaining: 100, updatedAt: now });
+  }
 }
 
 /** 예시 재고 켜기 — 공개 배포는 기본 홈바 세트, 개인 빌드는 원본 컬렉션 */

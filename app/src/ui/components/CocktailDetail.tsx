@@ -6,6 +6,7 @@
  * 만드는 순서는 DB 에 없다. 지어내지 않고 원문 조주 방식만 적는다.
  */
 import { shownAs } from '../../data/ingredientLabel';
+import { EITHER_OF } from '../../data/adapters';
 import { cocktailWords } from '../../services/tasteWords';
 import { useUI } from '../UIContext';
 import { useHeldIds, useSubMap } from '../../hooks/useData';
@@ -127,7 +128,7 @@ export function CocktailDetail({ id }: { id: string }) {
       <p className="taste">{words.join(' · ')}</p>
       {ck.tasteLine && <p className="tline">{ck.tasteLine}</p>}
       <div className={`state s-${ev.status}`}>
-        {ev.status === 'READY' && garnishState(ck, heldIds) === 'missing' ? '가니시 제외 제조 가능' : STATUS_LEAD_KO[ev.status]}{ev.lack.length > 0 && ` · 없는 재료: ${ev.lack.join(', ')}`}
+        {ev.status === 'READY' && garnishState(ck, heldIds) === 'missing' ? '가니시 제외 제조 가능' : STATUS_LEAD_KO[ev.status]}{ev.lack.length > 0 && ` · 없는 재료: ${ev.lack.map(shownAs).join(', ')}`}
       </div>
 
       {/* ③ 재료와 맛 프로필 — 넓으면 나란히, 좁으면 위아래 */}
@@ -143,7 +144,7 @@ export function CocktailDetail({ id }: { id: string }) {
           </div>
           <div className="recipe">
             {ck.ingredients.map((ing, i) => {
-              const has = heldIds.has(ing.ingredientId);
+              const has = heldIds.has(ing.ingredientId) || [...(EITHER_OF.get(ing.ingredientId) ?? [])].some((x) => heldIds.has(x));
               // 내가 가진 대체재로 채워지는 경우 — 무엇으로 바꾸는지까지 적는다
               const swapId = has ? undefined : (subMap.get(ing.ingredientId) ?? []).find((s) => heldIds.has(s));
               const swap = swapId ? referenceRepo.ingredientById(swapId)?.name : undefined;

@@ -16,3 +16,13 @@ describe('소주·맥주 기본 잔 (TODO W1)', () => {
     expect(liquorMasterById.get('m_cass')?.ingredientName).toBe('맥주');
   });
 });
+
+describe('재료가 생기기 전에 넣은 소주·맥주 병을 잇는다 (시드 버전 8)', () => {
+  it('재료 없이 저장된 참이슬·카스는 소주·맥주로, 이미 이은 병과 칵테일에 안 쓰는 병은 그대로', async () => {
+    const { relinkTarget } = await import('../db/migrate');
+    expect(relinkTarget({ masterId: 'm_chamisul' })).toBe('소주');
+    expect(relinkTarget({ masterId: 'm_cass' })).toBe('맥주');
+    expect(relinkTarget({ masterId: 'm_cass', ingredientName: '맥주' })).toBeUndefined();
+    expect(relinkTarget({})).toBeUndefined();
+  });
+});

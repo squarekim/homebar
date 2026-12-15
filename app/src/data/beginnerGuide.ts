@@ -310,7 +310,8 @@ export function methodStepsFor(ck: Cocktail, key: string): string[] {
     const cream = names.includes('생크림');
     return ['잔을 뜨거운 물로 데워 두기', cream ? '생크림을 뺀 재료를 붓고 저어 녹이기' : '재료를 붓고 젓기', ...(cream ? ['생크림은 숟가락 등에 대고 위에 띄우기'] : [])];
   }
-  if (!NO_ICE_GLASS.has(glassOf(ck))) return methodSteps(key);
+  // 소맥·섄디는 얼음 없이 차갑게 둔 맥주로 만든다
+  if (!NO_ICE_GLASS.has(glassOf(ck)) && !names.includes('맥주')) return methodSteps(key);
   const at = ck.methodKeys.indexOf('build');
   if (ck.methodKeys.slice(0, at).some((k) => k === 'shake' || k === 'stir')) {
     return [fizz ? '스파클링 와인·탄산을 잔 벽을 따라 천천히 채우기' : '남은 재료로 잔 채우기', '가볍게 젓기'];

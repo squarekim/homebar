@@ -119,5 +119,5 @@ export function kindHit(q: string, c: Cocktail): boolean | null {
   ingCat ??= new Map(referenceRepo.ingredients().map((i) => [i.name, i.category]));
   const word = q.trim();
   if (c.name.split(/[\s()·]+/).includes(word)) return true;
-  return c.ingredients.some((i) => (rule.cats ? rule.cats.includes(ingCat!.get(i.ingredientName) ?? '') : i.ingredientName.startsWith(rule.prefix!)));
+  return c.ingredients.some((i) => (rule.cats ? rule.cats.includes(ingCat!.get(i.ingredientName) ?? '') : i.ingredientName.startsWith(rule.prefix!) && !i.ingredientName.startsWith('레몬라임')));
 }
