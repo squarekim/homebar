@@ -228,7 +228,7 @@ function WhiskyDetail({ bottle: w, owned }: { bottle: Bottle; owned?: Bottle | u
 }
 
 export function WhiskyPage() {
-  const { bottleId, openBottle, closeBottle, openGuide, goTab, openAdd } = useUI();
+  const { bottleId, openBottle, closeBottle, openGuide, goTab, openAdd, whiskyTable } = useUI();
   const whiskies = useWhiskies();
   const allBottles = useBottles();
   const [q, setQ] = useState('');
@@ -236,7 +236,7 @@ export function WhiskyPage() {
   const [openCls, setOpenCls] = useState(false);
   useFilterDismiss(openCls, useCallback(() => setOpenCls(false), []));
   // 넣은 위스키가 없으면 둘러보기부터 연다
-  const [view, setView] = useState<View>(() => (whiskies.length ? 'list' : 'browse'));
+  const [view, setView] = useState<View>(() => (whiskyTable ? 'table' : whiskies.length ? 'list' : 'browse'));
   const browsing = view === 'browse';
   /** 제품 아이디 → 내가 가진 병 (둘러보기에서 '보유 중' 표시) */
   const ownedByProduct = useMemo(() => new Map(whiskies.filter((w) => w.productId).map((w) => [w.productId!, w])), [whiskies]);

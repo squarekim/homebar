@@ -2,6 +2,7 @@
  * browsers.tsx — 칵테일 화면이 곁들여 쓰는 재료 목록.
  * 칵테일·위스키·보유 술 목록은 각 화면(pages/)이 직접 들고 있다.
  */
+import { shownAs } from '../../data/ingredientLabel';
 import { useMemo, useState } from 'react';
 import { useUI } from '../UIContext';
 import { useHeldIds, useSubMap, useBottles } from '../../hooks/useData';
@@ -36,7 +37,7 @@ export function IngredientBrowser() {
       subs.length ? `대체 가능: ${subs.join(', ')}` : '',
       uses.length ? `쓰이는 레시피: ${uses.slice(0, 12).join(', ')}${uses.length > 12 ? ` 외 ${uses.length - 12}종` : ''}` : '이 재료를 쓰는 레시피 없음',
     ].filter(Boolean);
-    showTerm(name, lines.join('\n\n'));
+    showTerm(shownAs(name), lines.join('\n\n'));
   };
 
   return (
@@ -50,7 +51,7 @@ export function IngredientBrowser() {
         {rows.map((i) => (
           <button className={`it ${heldIds.has(i.id) ? '' : 'off'}`} key={i.id}
             onClick={() => describe(i.id, i.name, i.category, i.usageCount)}>
-            <span>{heldIds.has(i.id) ? '●' : '○'} {i.name}</span>
+            <span>{heldIds.has(i.id) ? '●' : '○'} {shownAs(i.name)}</span>
             <small>{i.usageCount}</small>
           </button>
         ))}

@@ -32,6 +32,9 @@ interface UIState {
   setCellarSub: (s: CellarSub) => void;
   /** 술장의 마신 기록으로 바로 간다 */
   goLogs: () => void;
+  /** 위스키 탭을 분류 표로 연다 — whiskyTable 은 그렇게 열었는지 */
+  goWhiskyTable: () => void;
+  whiskyTable: boolean;
   /** 칵테일 상세 열기 — 어느 화면에서 눌러도 칵테일 탭의 상세로 간다.
    *  추천에서 들어왔다면 그 추천 결과를 함께 넘겨 상세의 '추천 이유'에 쓴다. */
   openCocktail: (id: string, rec?: RecommendationResult) => void;
@@ -95,7 +98,9 @@ export function UIProvider({ children }: { children: ReactNode }) {
 
   const [tabTick, setTabTick] = useState(0);
   // 아래 탭을 누르면 열려 있던 상세는 닫는다 — 상세가 열린 채 탭만 바뀌면 다른 탭에서 그 상세가 다시 뜬다
-  const goTab = useCallback((t: Tab) => { setCocktailId(null); setBottleId(null); setTab(t); setTabTick((n) => n + 1); window.scrollTo(0, 0); }, []);
+  const [whiskyTable, setWhiskyTable] = useState(false);
+  const goTab = useCallback((t: Tab) => { setWhiskyTable(false); setCocktailId(null); setBottleId(null); setTab(t); setTabTick((n) => n + 1); window.scrollTo(0, 0); }, []);
+  const goWhiskyTable = useCallback(() => { goTab('whisky'); setWhiskyTable(true); }, [goTab]);
   const goLogs = useCallback(() => { setCellarSub('logs'); setTab('cellar'); window.scrollTo(0, 0); }, []);
   const openCocktail = useCallback((id: string, rec?: RecommendationResult) => {
     setCocktailId(id);
@@ -155,7 +160,7 @@ export function UIProvider({ children }: { children: ReactNode }) {
 
   return (
     <Ctx.Provider value={{
-      tab, goTab, tabTick, cellarSub, setCellarSub, goLogs,
+      tab, goTab, tabTick, cellarSub, setCellarSub, goLogs, goWhiskyTable, whiskyTable,
       cocktailId, lastRec, openCocktail, closeCocktail: () => setCocktailId(null),
       bottleId, openBottle, closeBottle: () => setBottleId(null),
       logPrefill, openLog: setLogPrefill, closeLog: () => setLogPrefill(null),

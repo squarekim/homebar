@@ -4,6 +4,7 @@
  * 사용자가 싱글몰트/셰리/스카치 같은 분류를 직접 판단할 필요가 없다.
  * 기준 DB에 없으면 [직접 추가]로 넘어가고, 이 경우에도 이름에서 카테고리를 추정해 입력을 최소화한다.
  */
+import { shownAs } from '../../data/ingredientLabel';
 import { useEffect, useMemo, useState } from 'react';
 import { useUI } from '../UIContext';
 import { bottleService, resolveIngredient } from '../../services/bottleService';
@@ -42,7 +43,7 @@ function IngredientLink({ value, onChange }: { value: string; onChange: (v: stri
       <option value="">칵테일 재료 아님 (술장에만 보관)</option>
       {cats.map((c) => (
         <optgroup key={c} label={c}>
-          {all.filter((i) => i.category === c).map((i) => <option key={i.id} value={i.name}>{i.name}</option>)}
+          {all.filter((i) => i.category === c).map((i) => <option key={i.id} value={i.name}>{shownAs(i.name)}</option>)}
         </optgroup>
       ))}
     </select>
@@ -188,7 +189,7 @@ export function AddBottleDialog({ open, onClose, initialQuery = '' }: { open: bo
       return;
     }
     const ing = link ? resolveIngredient(ingName) : undefined;
-    toast(ing ? `${n} 추가했어요 · 재료 '${ing.name}'도 켰어요` : `${n} 추가했어요`);
+    toast(ing ? `${n} 추가했어요 · 재료 '${shownAs(ing.name)}'도 켰어요` : `${n} 추가했어요`);
     if (more) { setSaving(false); setPicked(null); setStep('search'); return; }
     onClose();
   };

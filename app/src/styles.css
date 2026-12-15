@@ -930,7 +930,7 @@ p,li,td,dd,label,.hint,.recipe .ing,.it span,.rowitem .nm,.taste{word-break:keep
 /* 예시 재고 안내 — 한 줄 */
 .notice.exnote{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--s1) var(--s2);padding:10px 14px}
 .notice.exnote .starterset{margin:0;flex:1 1 220px}
-.notice.exnote .starterset summary{text-decoration:none;font-size:14px;min-height:32px}
+.notice.exnote .starterset summary{text-decoration:none;font-size:14px;min-height:32px;gap:.35em}
 .notice.exnote .starterset summary span{color:var(--mute);text-decoration:underline;text-underline-offset:3px}
 .notice.exnote .btnrow{margin:0}
 .statusline{font-size:13px;color:var(--mute);margin:var(--s1) 0}
@@ -977,7 +977,7 @@ p,li,td,dd,label,.hint,.recipe .ing,.it span,.rowitem .nm,.taste{word-break:keep
 /* 홈 맨 위 — 처음 온 사람 안내, 다시 온 사람의 이어서 추천 */
 .welcome .btn{margin-top:var(--s3);width:auto;display:inline-flex}
 .ed-next .taste-hit{color:var(--mute);font-size:13px}
-.makebar{display:flex;flex-wrap:wrap;gap:var(--s2);margin:var(--s1) 0 var(--s2)}
+.makebar{display:flex;flex-wrap:wrap;align-items:flex-start;gap:var(--s2);margin:var(--s1) 0 var(--s2)}
 .makebar .chipbar,.makebar>div{margin:0}
 .likednext{display:inline-block;margin-top:var(--s2);padding:8px 12px;border:1px solid var(--line);font-size:14px;color:var(--ink);text-align:left;word-break:keep-all}
 .likednext:hover{background:var(--panel)}

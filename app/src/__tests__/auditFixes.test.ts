@@ -114,3 +114,14 @@ describe('2026-12-15 Antigravity 검토', () => {
     expect(kindHit('레몬', ck('레몬 소주 하이볼'))).toBe(true);
   });
 });
+
+import { cocktailAbv } from '../services/cocktailStrength';
+describe('2026-12-15 Antigravity 검토 (데이터)', () => {
+  it('코디얼은 무알코올 시럽이라 리큐르 칸에 없고, 스파이시 피프티 도수가 나온다 (#5)', () => {
+    for (const n of ['엘더플라워 코디얼', '카모마일 코디얼']) expect(ingredients.find((i) => i.name === n)?.category).toBe('시럽·감미');
+    expect(cocktailAbv(ck('스파이시 피프티'))).not.toBeNull();
+  });
+  it('블랙 러시안 재료 원문이 재료 이름으로 시작한다 (#9)', () => {
+    expect(ck('블랙 러시안').ingredients.every((i) => i.raw.startsWith(i.ingredientName))).toBe(true);
+  });
+});

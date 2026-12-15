@@ -115,7 +115,7 @@ function BottleList({ bottles }: { bottles: Bottle[] }) {
                     {b.abv && <span className="mi">{b.abv}</span>}
                     {b.volumeMl ? <span className="mi">{b.volumeMl}ml</span> : null}
                     {linked.map((i) => (
-                      <span className={`mi ${heldIds.has(i.id) ? 'on' : ''}`} key={i.id}>재료 {i.name}</span>
+                      <span className={`mi ${heldIds.has(i.id) ? 'on' : ''}`} key={i.id}>재료 {shownAs(i.name)}</span>
                     ))}
                   </div>
                   <BottleBadges badges={b.badges} />

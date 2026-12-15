@@ -18,7 +18,7 @@ import { useLikedWhiskies } from '../../hooks/useLikedWhiskies';
 export function TastePage() {
   const logs = useLogs();
   const me = useMe();
-  const { toast, goTab, goLogs } = useUI();
+  const { toast, goTab, goLogs, goWhiskyTable } = useUI();
   const sum = useMemo(() => summarizeLogs(logs), [logs]);
   const set = !!me && !isNeutralTaste(me.vector);
   const words = set ? flavorWords(me.vector, 3) : [];
@@ -79,7 +79,7 @@ export function TastePage() {
             ? <p>{liked.common.slice(0, 3).map((t) => `${t.trait}(${t.count}병)`).join(' · ')}</p>
             : <p className="hint">좋아한 {liked.likes.length}병에 겹치는 지역·캐스크·캐릭터가 아직 없어요.</p>}
           <p className="hint">4점 이상이거나 '또 마실래'로 남긴 위스키 {liked.likes.length}병 기준이에요.{liked.similar.length > 0 && ` 닮은 다음 병은 '${liked.similar[0]!.c.name}'부터 보면 좋아요.`}</p>
-          <div className="btnrow"><button className="btn" onClick={() => goTab('whisky')}>위스키 분류 표 보기</button></div>
+          <div className="btnrow"><button className="btn" onClick={goWhiskyTable}>위스키 분류 표 보기</button></div>
         </div>
       )}
 
