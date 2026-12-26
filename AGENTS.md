@@ -4,7 +4,7 @@ Claude Code는 CLAUDE.md에서, Antigravity는 이 파일을 직접 읽는다.
 
 ## 역할 나누기
 - **Claude (Claude Code)**: 기획·코드 작성·수정·배포.
-- **Gemini (Antigravity)**: 검증만. 자세한 규칙은 GEMINI.md.
+- **Gemini (Antigravity)**: 기본은 검증 전용. 단, 사용자가 명시적으로 수정·삭제·커밋을 지시했고 Claude가 동시 작업 중이지 않을 때만 예외적으로 허용(자세한 규칙은 GEMINI.md).
 - 검증 결과는 `_review/YYYY-MM-DD-주제.md`에 남긴다. Claude는 문제점을 사용자에게 보여 주고, **무엇을 고칠지는 사용자가 정한다.**
 - 검사가 진행 중인 파일은 수정하지 않는다.
 
