@@ -17,6 +17,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
+import { isMain } from './isMain.mjs';
 import { fileURLToPath } from 'node:url';
 
 const SEED = resolve(dirname(fileURLToPath(import.meta.url)), '../src/data/seed.ts');
@@ -110,7 +111,7 @@ export function structureBottleSeed({ dry = false } = {}) {
   return { ...stat, bottles: data.bottles.length, samples };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const dry = process.argv.includes('--dry');
   const r = structureBottleSeed({ dry });
   console.log(

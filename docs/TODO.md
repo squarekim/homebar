@@ -51,13 +51,13 @@
 - [x] (`fe81d08`) #5 엘더플라워·카모마일 코디얼 → 시럽·감미 (`fixAuditRecipes.mjs` 4).
 - [x] (`fe81d08`) #9 블랙 러시안 재료 원문 (`fixAuditRecipes.mjs` 5).
 - [x] (`fe81d08`) #10 `.makebar` 높이 어긋남, #11 '예시 재고 적용 중 · 구성 보기' 띄움 — 화면으로는 아직 안 봄.
-- [ ] #11 좁은 화면에서 `.meta` 가 줄바꿈되면 둘째 줄 맨 앞에 '·'.
-- [ ] `app/scripts/*.mjs` 의 `import.meta.url === \`file://${process.argv[1]}\`` 는 경로에 공백·한글이 있으면(이 Mac 폴더) 거짓이라 `node scripts/x.mjs` 가 아무것도 안 한다. `pathToFileURL(process.argv[1]).href` 로 바꾸기. 그 전까지는 `node --input-type=module -e "import {f} from './scripts/x.mjs'; f()"` 로 돌린다.
+- [x] #11 좁은 화면에서 `.meta` 가 줄바꿈되면 둘째 줄 맨 앞에 '·' — 점을 항목 왼쪽 틈에 그리고 줄 맨 앞 점은 잘라 냄, 칸보다 긴 항목은 '…'. 목록 줄의 `.foot`(위스키·칵테일 목록)은 그대로 — 같은 증상이 있으면 따로.
+- [x] `app/scripts/*.mjs` 직접 실행 판정 — `import.meta.url === \`file://${process.argv[1]}\`` 는 경로에 공백·한글이 있으면(이 Mac 폴더) 거짓이라 `node scripts/x.mjs` 가 아무것도 안 했다. 직접 실행 판정을 쓰는 스크립트 21개(옛 패턴 18개 + 다른 식으로 비교하던 3개)를 `scripts/isMain.mjs` 의 `isMain(import.meta.url)` 하나로 모음 — 대소문자·NFD·심볼릭 링크도 같은 파일로 본다(`isMain.test.ts`). **주의**: 이제 정말 돈다 — 옛 스크립트를 다시 돌리면 뒤 스크립트가 넣은 값을 덮는다(2026-12-26 확인: `addMixerRecipes.mjs` 가 하이볼 12잔의 `en`·`tl` 을 지움). 새로 만든 스크립트만 돌린다.
 - [ ] 보고서 3장: 터치 영역(18~36px 목록), 상세·모달 열 때 초점 이동, 단위 띄어쓰기('oz'만 띄움). '확인 필요': 좋은데이 도수, 한라산 용량, 모스코 뮬 잔.
 
 **사람이 할 일** (웹 세션은 못 함)
 - [ ] 휴대폰(390px)으로 사이트 열어 메인·칵테일 상세·술장 확인 — 이 PC Chrome 은 623px 아래로 안 줄어든다.
-- [ ] GitHub 저장소 Settings → Pages 끄기 — `squarekim.github.io/homebar/legacy/` 에 개인 데이터 든 옛 화면이 아직 열린다.
+- [x] GitHub 저장소 Settings → Pages 끄기 — 2026-12-26 확인, `squarekim.github.io/homebar/legacy/` 는 404.
 - [ ] Gemini(Neon) 검토 창에서 '허용' 누르고 결과를 이 파일에 붙이기 — 붙여 두면 웹 세션이 W 항목으로 옮긴다.
 - [ ] 이번 배포분 화면 확인: 술 추가 검색 결과의 '넣기', 메인 칩 한 줄 + 랜덤 추천 아랫줄, 다크 테마 술장.
 

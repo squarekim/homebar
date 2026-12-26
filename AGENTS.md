@@ -18,5 +18,5 @@ Claude Code는 CLAUDE.md에서, Antigravity는 이 파일을 직접 읽는다.
 
 ## 폴더
 - `app/` 웹앱 (Vite + React + TS). `app/src/data/seed.ts`는 손으로 고치지 않고 `app/scripts/*.mjs`로 고친다.
-- `legacy/`, `error/`는 커밋하지 않는 옛 자료·버그 캡처.
+- `error/`는 커밋하지 않는 버그 캡처.
 - 공개 사이트: https://homebar.squareone.workers.dev/ (main 합치면 Cloudflare가 `npm run build:public`으로 배포)

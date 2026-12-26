@@ -286,9 +286,13 @@ input::placeholder{color:var(--dim)}
 .owned{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s1)}
 
 /* ── 뱃지·태그 ── */
-.meta{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:6px;align-items:center}
 .mi{font-size:13px;color:var(--mute)}
 .mi+.mi::before{content:"·";margin-right:var(--s1);color:var(--control)}
+/* .meta 안에서는 점을 각 항목 왼쪽 틈에 그린다 — 줄 맨 앞 항목의 점은 상자 밖이라 잘려 둘째 줄이 '·'로 시작하지 않는다.
+   그래서 .meta 에 왼쪽 padding·가운데 정렬을 주면 점이 다시 보인다. 항목 상자가 제 점을 품어야 긴 항목의 말줄임이 점을 자르지 않는다. */
+.meta{--dot:calc(var(--s1)*2 + .4em);font-size:13px;display:flex;flex-wrap:wrap;gap:var(--s1) var(--dot);margin-top:6px;align-items:center;overflow-x:clip}
+.meta .mi{min-width:0;max-width:calc(100% + var(--dot));margin-left:calc(-1*var(--dot));overflow:hidden;text-overflow:ellipsis}
+.meta .mi::before{content:"·";content:"·" / "";display:inline-block;width:var(--dot);margin-right:0;text-align:center;color:var(--control)}
 .mi.note{color:var(--ink);font-weight:600}
 .mi.own{color:var(--ok);font-weight:600}
 .mi.on{color:var(--ok);font-weight:600}

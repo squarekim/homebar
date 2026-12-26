@@ -9,6 +9,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
+import { isMain } from './isMain.mjs';
 import { fileURLToPath } from 'node:url';
 
 const SEED = resolve(dirname(fileURLToPath(import.meta.url)), '../src/data/seed.ts');
@@ -31,7 +32,7 @@ export function regroup(dry = false) {
   return { moved, renamed };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const r = regroup(process.argv.includes('--dry'));
   console.log(`음료로 옮김 ${r.moved} · 부재료로 이름 바꿈 ${r.renamed}`);
 }

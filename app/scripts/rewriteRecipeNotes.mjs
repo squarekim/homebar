@@ -12,6 +12,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
+import { isMain } from './isMain.mjs';
 import { fileURLToPath } from 'node:url';
 
 const SEED = resolve(dirname(fileURLToPath(import.meta.url)), '../src/data/seed.ts');
@@ -197,7 +198,7 @@ export function rewriteNotes(dry = false) {
   return { changed, skipped };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const r = rewriteNotes(process.argv.includes('--dry'));
   console.log(`메모 ${r.changed}건 변경${r.skipped.length ? ` · 이름이 달라 건너뜀: ${r.skipped.join(', ')}` : ''}`);
 }

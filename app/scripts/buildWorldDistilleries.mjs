@@ -10,6 +10,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
+import { isMain } from './isMain.mjs';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -42,7 +43,7 @@ ${body}
 `;
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+if (isMain(import.meta.url)) {
   const rows = JSON.parse(readFileSync(IN, 'utf8'));
   writeFileSync(OUT, buildWorldDistilleries(rows));
   console.log(`worldDistilleries.ts — ${rows.length}곳`);

@@ -12,6 +12,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
+import { isMain } from './isMain.mjs';
 import { fileURLToPath } from 'node:url';
 
 const SEED = resolve(dirname(fileURLToPath(import.meta.url)), '../src/data/seed.ts');
@@ -41,7 +42,7 @@ export function markFloats({ dry = false } = {}) {
   return { changed };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const r = markFloats({ dry: process.argv.includes('--dry') });
   console.log(r.changed.length ? r.changed.join('\n') : '바꿀 레시피 없음');
 }

@@ -8,6 +8,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
+import { isMain } from './isMain.mjs';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -42,7 +43,7 @@ export const SEED: RawData = ${JSON.stringify(data)} as RawData;
   return { out: OUT, removedBottles, removedOwned: ownedCount, removedMatrix };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const r = makePublicSeed();
   console.log(`seed.public.ts 생성 — 보유 주류 ${r.removedBottles}종 · 개인 재고 ${r.removedOwned}건 · 매트릭스 ${r.removedMatrix}행 제거`);
 }

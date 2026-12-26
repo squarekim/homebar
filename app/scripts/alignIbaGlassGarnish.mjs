@@ -13,6 +13,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
+import { isMain } from './isMain.mjs';
 import { fileURLToPath } from 'node:url';
 
 const SEED = resolve(dirname(fileURLToPath(import.meta.url)), '../src/data/seed.ts');
@@ -78,7 +79,7 @@ export function alignGlassGarnish({ dry = false } = {}) {
   return stat;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const r = alignGlassGarnish({ dry: process.argv.includes('--dry') });
   console.log(`잔 ${r.glass}종 · 가니시 ${r.garnish}종 · 구IBA 전환 ${r.retired}종`);
 }

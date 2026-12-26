@@ -14,6 +14,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
+import { isMain } from './isMain.mjs';
 import { fileURLToPath } from 'node:url';
 
 const SEED = resolve(dirname(fileURLToPath(import.meta.url)), '../src/data/seed.ts');
@@ -44,6 +45,6 @@ export function fixMaiTai({ dry = false } = {}) {
   return { changed: true };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   console.log(fixMaiTai({ dry: process.argv.includes('--dry') }).changed ? '마이 타이: 블루 큐라소 → 오렌지 큐라소' : '바꿀 줄 없음');
 }

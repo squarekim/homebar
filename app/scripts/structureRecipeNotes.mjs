@@ -15,6 +15,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
+import { isMain } from './isMain.mjs';
 import { fileURLToPath } from 'node:url';
 import { splitSentences } from './cleanRecipeNotes.mjs';
 
@@ -204,7 +205,7 @@ export function structureSeed({ dry = false } = {}) {
   return { ...stat, recipes: data.recipes.length, samples };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const dry = process.argv.includes('--dry');
   const r = structureSeed({ dry });
   console.log(

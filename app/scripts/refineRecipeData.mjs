@@ -12,6 +12,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
+import { isMain } from './isMain.mjs';
 import { fileURLToPath } from 'node:url';
 import { splitSentences } from './cleanRecipeNotes.mjs';
 
@@ -115,7 +116,7 @@ export function refineSeed({ dry = false } = {}) {
   return { garnishCount, revisionCount, noteChanged, samples, recipes: data.recipes.length };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const dry = process.argv.includes('--dry');
   const r = refineSeed({ dry });
   console.log(`레시피 ${r.recipes}건 · 가니시 분리 ${r.garnishCount} · 개정 이력 문장 제거 ${r.revisionCount} · note 수정 ${r.noteChanged}`);

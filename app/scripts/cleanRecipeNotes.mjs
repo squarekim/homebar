@@ -13,6 +13,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
+import { isMain } from './isMain.mjs';
 import { fileURLToPath } from 'node:url';
 
 const SEED = resolve(dirname(fileURLToPath(import.meta.url)), '../src/data/seed.ts');
@@ -136,7 +137,7 @@ export function cleanSeed({ dry = false } = {}) {
   return { changes, droppedSentences, strippedSentences, markerCount, recipes: data.recipes.length };
 }
 
-const isMain = import.meta.url === `file://${process.argv[1]}`;
+const isMain = isMain(import.meta.url);
 if (isMain) {
   const dry = process.argv.includes('--dry');
   const r = cleanSeed({ dry });

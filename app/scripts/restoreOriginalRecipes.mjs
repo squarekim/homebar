@@ -15,6 +15,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
+import { isMain } from './isMain.mjs';
 import { fileURLToPath } from 'node:url';
 
 const SEED = resolve(dirname(fileURLToPath(import.meta.url)), '../src/data/seed.ts');
@@ -54,7 +55,7 @@ export function restoreSeed({ dry = false } = {}) {
   return { cleared: stat.cleared, recipes: stat.recipes.size, swapped: stat.swapped };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const r = restoreSeed({ dry: process.argv.includes('--dry') });
   console.log(`대체 표시 제거 ${r.cleared}줄 (레시피 ${r.recipes}종) · 원본 재료로 교체 ${r.swapped}줄`);
 }

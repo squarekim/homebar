@@ -13,6 +13,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
+import { isMain } from './isMain.mjs';
 import { fileURLToPath } from 'node:url';
 
 const SEED = resolve(dirname(fileURLToPath(import.meta.url)), '../src/data/seed.ts');
@@ -136,7 +137,7 @@ export function alignRecipes({ dry = false } = {}) {
   return { changed, recount };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMain(import.meta.url)) {
   const r = alignRecipes({ dry: process.argv.includes('--dry') });
   console.log(`레시피 ${r.changed.length}종: ${r.changed.join(', ')}`);
   console.log(`사용 수 재계산 ${r.recount.length}건: ${r.recount.join(', ')}`);
