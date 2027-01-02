@@ -3,13 +3,13 @@
 위에서부터 한다. 끝나면 [x] 로 바꾸고 커밋 해시를 적는다.
 출처: 2026-11-25 ChatGPT · Gemini 개선 제안 + 코드 점검.
 
-## 웹에서 이어서 하기 (Claude Code on the web)
+## 이어서 하기 (메인: Antigravity)
 
-깃에서 이 저장소를 불러온 세션이 이 칸만 읽고 바로 시작할 수 있게 적었다. 브라우저·휴대폰·계정 설정이 필요한 일은 맨 아래 '사람이 할 일'로 뺐다.
+이 저장소를 연 Antigravity 세션이 이 칸만 읽고 바로 시작할 수 있게 적었다. 브라우저·휴대폰·계정 설정이 필요한 일은 맨 아래 '사람이 할 일'로 뺐다.
 
 **시작**
 - 작업 브랜치: `claude/spirits-platform-web-expansion-gtm96h` (main 과 같은 지점에서 시작). 새 브랜치를 만들어도 된다.
-- 먼저 `CLAUDE.md`(잔 그림·병 그림 규칙)를 읽는다.
+- 먼저 `AGENTS.md`(공통 규칙, 잔 그림·병 그림 규칙)와 `GEMINI.md`(작업 순서)를 읽는다.
 - `cd app && npm ci` → 고친 뒤 `npm test` 와 `npm run build` 가 둘 다 통과해야 한다. 공개판 확인은 `npm run build:public`.
 - `src/data/seed.ts` 는 손으로 고치지 않고 `app/scripts/*.mjs` 변환 스크립트로 고친다(예: `addMixerRecipes.mjs`). `seed.public.ts` 는 빌드 때 만들어지는 파일이라 커밋하지 않는다.
 - 재료·칵테일 이름은 저장된 재고·기록의 키라서 바꾸지 않는다. 화면에만 다르게 보이려면 `CellarPage.tsx` 의 `SHOWN_AS` 처럼 표시용 이름을 쓴다.
@@ -55,7 +55,7 @@
 - [x] `app/scripts/*.mjs` 직접 실행 판정 — `import.meta.url === \`file://${process.argv[1]}\`` 는 경로에 공백·한글이 있으면(이 Mac 폴더) 거짓이라 `node scripts/x.mjs` 가 아무것도 안 했다. 직접 실행 판정을 쓰는 스크립트 21개(옛 패턴 18개 + 다른 식으로 비교하던 3개)를 `scripts/isMain.mjs` 의 `isMain(import.meta.url)` 하나로 모음 — 대소문자·NFD·심볼릭 링크도 같은 파일로 본다(`isMain.test.ts`). **주의**: 이제 정말 돈다 — 옛 스크립트를 다시 돌리면 뒤 스크립트가 넣은 값을 덮는다(2026-12-26 확인: `addMixerRecipes.mjs` 가 하이볼 12잔의 `en`·`tl` 을 지움). 새로 만든 스크립트만 돌린다.
 - [ ] 보고서 3장: 터치 영역(18~36px 목록), 상세·모달 열 때 초점 이동, 단위 띄어쓰기('oz'만 띄움). '확인 필요': 좋은데이 도수, 한라산 용량, 모스코 뮬 잔.
 
-**사람이 할 일** (웹 세션은 못 함)
+**사람이 할 일** (에이전트는 못 함)
 - [ ] 휴대폰(390px)으로 사이트 열어 메인·칵테일 상세·술장 확인 — 이 PC Chrome 은 623px 아래로 안 줄어든다.
 - [x] GitHub 저장소 Settings → Pages 끄기 — 2026-12-26 확인, `squarekim.github.io/homebar/legacy/` 는 404.
 - [ ] Gemini(Neon) 검토 창에서 '허용' 누르고 결과를 이 파일에 붙이기 — 붙여 두면 웹 세션이 W 항목으로 옮긴다.
